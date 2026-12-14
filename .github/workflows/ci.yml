@@ -10,16 +10,38 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: Maven verify
+  build:
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - &checkout
+        uses: actions/checkout@v7
+      - &setup-java
+        uses: actions/setup-java@v6
         with:
           distribution: corretto
           java-version: '25'
           cache: maven
-      - name: Build and test
-        run: sh ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Package application
+        run: sh ./mvnw --batch-mode --no-transfer-progress -Dmaven.test.skip=true package
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *setup-java
+      - name: Run tests with Testcontainers
+        run: sh ./mvnw --batch-mode --no-transfer-progress test
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *setup-java
+      - name: Check Java sources and tests
+        run: sh ./mvnw --batch-mode --no-transfer-progress checkstyle:check
