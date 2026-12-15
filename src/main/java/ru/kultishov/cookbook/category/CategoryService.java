@@ -5,7 +5,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import ru.kultishov.cookbook.category.dto.CategoryRequest;
 import ru.kultishov.cookbook.category.dto.CategoryResponse;
-import ru.kultishov.cookbook.exceptions.CategoryAlreadyExistsException;
+import ru.kultishov.cookbook.category.exception.CategoryAlreadyExistsException;
 
 import java.util.List;
 

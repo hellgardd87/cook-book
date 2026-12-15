@@ -55,7 +55,9 @@ class CategoryApiTests {
     @Test
     void rejectsDuplicateIgnoringCaseAndOuterSpaces() throws Exception {
         create("Выпечка").andExpect(status().isCreated());
-        create("  вЫпЕчКа ").andExpect(status().isConflict());
+        create("  вЫпЕчКа ").andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value("Категория «ВЫПЕЧКА» уже существует."));
     }
 
     @Test
@@ -70,7 +72,10 @@ class CategoryApiTests {
     void rejectsMissingBlankAndTooLongNames() throws Exception {
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
-        create("   ").andExpect(status().isBadRequest());
+        create("   ").andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.errors[0].field").value("name"))
+                .andExpect(jsonPath("$.errors[0].message").isNotEmpty());
         create("а".repeat(256)).andExpect(status().isBadRequest());
     }
 

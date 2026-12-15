@@ -8,7 +8,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
 import ru.kultishov.cookbook.category.dto.CategoryRequest;
 import ru.kultishov.cookbook.category.dto.CategoryResponse;
-import ru.kultishov.cookbook.exceptions.CategoryAlreadyExistsException;
+import ru.kultishov.cookbook.category.exception.CategoryAlreadyExistsException;
 
 import java.util.List;
 
