@@ -6,7 +6,7 @@ import java.util.Locale;
 
 public record CategoryRequest(
         @NotBlank
-        @Size(max = 120)
+        @Size(max = 255)
         String name
 ) {
     public CategoryRequest {

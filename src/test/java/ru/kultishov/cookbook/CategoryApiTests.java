@@ -60,10 +60,10 @@ class CategoryApiTests {
 
     @Test
     void validatesLengthAfterNormalization() throws Exception {
-        create(" " + "а".repeat(120) + " ")
+        create(" " + "а".repeat(255) + " ")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.name").value("А".repeat(120)));
-        create("ß".repeat(61)).andExpect(status().isBadRequest());
+                .andExpect(jsonPath("$.name").value("А".repeat(255)));
+        create("ß".repeat(128)).andExpect(status().isBadRequest());
     }
 
     @Test
@@ -71,7 +71,7 @@ class CategoryApiTests {
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest());
         create("   ").andExpect(status().isBadRequest());
-        create("а".repeat(121)).andExpect(status().isBadRequest());
+        create("а".repeat(256)).andExpect(status().isBadRequest());
     }
 
     private ResultActions create(String name) throws Exception {

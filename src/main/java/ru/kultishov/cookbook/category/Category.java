@@ -9,7 +9,7 @@ public class Category {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Column(nullable = false, length = 120)
+    @Column(nullable = false, unique = true, length = 255)
     private String name;
 
     public Category() {}

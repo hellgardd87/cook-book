@@ -31,7 +31,7 @@ public class CategoryService {
         if (repository.existsByName(name)) {
             throw new CategoryAlreadyExistsException(name);
         }
-        Category category = repository.save(new Category(request.name()));
+        Category category = repository.save(new Category(name));
         return CategoryResponse.from(category);
     }
 }
