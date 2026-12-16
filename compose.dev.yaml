@@ -1,0 +1,10 @@
+services:
+  frontend:
+    depends_on: !reset {}
+    environment:
+      BACKEND_ADDRESS: host.docker.internal:8080
+    volumes:
+      - ./frontend/public:/srv:ro
+
+  backend:
+    profiles: [container-backend]

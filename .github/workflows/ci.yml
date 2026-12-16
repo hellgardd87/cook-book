@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: backend
+
 jobs:
   build:
     name: Build
@@ -23,6 +27,7 @@ jobs:
           distribution: corretto
           java-version: '25'
           cache: maven
+          cache-dependency-path: backend/pom.xml
       - name: Package application
         run: sh ./mvnw --batch-mode --no-transfer-progress -Dmaven.test.skip=true package
 
