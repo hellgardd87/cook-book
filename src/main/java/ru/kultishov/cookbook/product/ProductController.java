@@ -1,6 +1,7 @@
 package ru.kultishov.cookbook.product;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,7 +30,7 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ProductResponse findById(@PathVariable Integer id) {
+    public ProductResponse findById(@PathVariable @Positive Integer id) {
         return productService.findById(id);
     }
 

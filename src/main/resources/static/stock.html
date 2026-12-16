@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Домашние запасы · Кулинарная книга</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="stock.css">
+    <script defer src="stock.js"></script>
+</head>
+<body>
+<main>
+    <header>
+        <div>
+            <p class="brand">Кулинарная книга</p>
+            <h1>Домашние запасы</h1>
+            <p>При расчёте покупок учтём, сколько продуктов уже есть дома.</p>
+        </div>
+        <svg viewBox="0 0 210 120" fill="none" stroke="#294d40" stroke-width="3" aria-hidden="true">
+            <path d="M6 111h198" stroke-linecap="round"/>
+            <rect x="77" y="18" width="65" height="92" rx="14" fill="#fffdf5"/>
+            <path d="M83 54q12-10 28-3t25-2v47q0 8-8 8H91q-8 0-8-8Z" fill="#efbd60" stroke="none"/>
+            <rect x="76" y="12" width="67" height="13" rx="5" fill="#a0b797"/>
+            <rect x="17" y="49" width="70" height="61" rx="13" fill="#f1ac86"/>
+            <rect x="20" y="43" width="64" height="12" rx="4" fill="#fffdf5"/>
+            <rect x="31" y="69" width="42" height="22" rx="5" fill="#fffdf5"/>
+            <path d="M43 80h18M157 103l20-72" stroke-linecap="round"/>
+            <path d="M167 69q-24-9-15-32 19 8 15 32Zm5-17q25 0 28-23-23 0-28 23Z" fill="#a0b797"/>
+            <path d="M139 75h48l-5 26q-2 9-10 9h-19q-8 0-10-9Z" fill="#fffdf5"/>
+        </svg>
+    </header>
+    <p id="status" role="status">Загружаем продукты…</p>
+    <div class="panels">
+        <section>
+            <h2>Продукты</h2>
+            <form id="add">
+                <input id="new-name" aria-label="Название нового продукта" placeholder="Новый продукт" required maxlength="255">
+                <button class="btn" type="submit" disabled>Добавить</button>
+            </form>
+            <ul id="products" aria-label="Выбор продукта"></ul>
+        </section>
+        <section>
+            <h2 id="selected">Выбери продукт</h2>
+            <form id="editor">
+                <fieldset disabled>
+                    <p>Оставь поле пустым, чтобы убрать количество.</p>
+                    <div class="quantity">
+                        <label for="amount">Количество</label>
+                        <input id="amount" inputmode="decimal" placeholder="—">
+                        <select id="unit" aria-label="Единица измерения">
+                            <option value="">—</option>
+                            <option value="G">г</option>
+                            <option value="KG">кг</option>
+                            <option value="ML">мл</option>
+                            <option value="L">л</option>
+                            <option value="PCS">шт.</option>
+                        </select>
+                    </div>
+                    <label class="flag"><input id="always" type="checkbox">Всегда есть дома</label>
+                    <p>По умолчанию исключим этот продукт из покупок.</p>
+                    <div class="actions">
+                        <button class="btn" type="submit">Сохранить</button>
+                        <button class="btn" type="button" id="clear">Убрать количество</button>
+                    </div>
+                </fieldset>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>
