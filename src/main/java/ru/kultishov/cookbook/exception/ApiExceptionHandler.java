@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import ru.kultishov.cookbook.category.exception.CategoryAlreadyExistsException;
+import ru.kultishov.cookbook.equipment.exception.EquipmentAlreadyExistsException;
 import ru.kultishov.cookbook.product.exception.ProductAlreadyExistsException;
 import ru.kultishov.cookbook.product.exception.ProductNotFoundException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -25,7 +26,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler({
             CategoryAlreadyExistsException.class,
-            ProductAlreadyExistsException.class
+            ProductAlreadyExistsException.class,
+            EquipmentAlreadyExistsException.class
     })
     public ProblemDetail handleAlreadyExists(RuntimeException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
