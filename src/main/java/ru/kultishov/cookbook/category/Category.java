@@ -12,8 +12,9 @@ public class Category {
     @Column(nullable = false, unique = true, length = 255)
     private String name;
 
-    public Category() {}
-    public Category(String name) {
+    protected Category() {}
+
+    Category(String name) {
         this.name = name;
     }
 
