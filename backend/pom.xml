@@ -9,9 +9,9 @@
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>ru.kultishov</groupId>
-    <artifactId>cook-book</artifactId>
+    <artifactId>backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>cook-book</name>
+    <name>backend</name>
     <description>cook-book</description>
     <url/>
     <licenses>

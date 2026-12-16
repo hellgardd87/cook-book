@@ -1,0 +1,11 @@
+:80 {
+	handle /api/* {
+		reverse_proxy {$BACKEND_ADDRESS:backend:8080}
+	}
+
+	handle {
+		root * /srv
+		rewrite /stock.html /index.html
+		file_server
+	}
+}

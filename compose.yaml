@@ -1,10 +1,29 @@
 services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DB_ADDRESS: postgres:5432
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/products"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
   postgres:
     image: postgres:18
-    environment:
-      POSTGRES_DB: ${DB_NAME}
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    env_file: ./backend/.env
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
