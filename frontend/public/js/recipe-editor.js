@@ -11,6 +11,7 @@ const status = document.querySelector("#editor-status");
 const retry = document.querySelector("#retry-editor");
 const save = document.querySelector("#save-recipe");
 const saveStatus = document.querySelector("#save-status");
+const productsEmpty = document.querySelector("#products-empty");
 const ingredientRows = document.querySelector("#ingredient-rows");
 const stepRows = document.querySelector("#step-rows");
 const photoInput = document.querySelector("#photo-file");
@@ -66,6 +67,7 @@ function selectNewOption(entry, container, field) {
 
 function selectNewProduct(entry, target) {
     products.push(entry);
+    productsEmpty.hidden = true;
     for (const select of ingredientRows.querySelectorAll('[name="productId"]')) {
         select.add(new Option(entry.name, entry.id));
     }
@@ -150,6 +152,7 @@ async function loadEditor() {
             recipeId ? request(`${RECIPES_URL}/${recipeId}`).then(response => response.json()) : null
         ]);
         products = productList;
+        productsEmpty.hidden = products.length > 0;
         if (recipe) {
             title.textContent = "Редактировать рецепт";
             for (const name of ["title", "description", "servings", "activeMinutes", "totalMinutes", "freezingNote"]) {

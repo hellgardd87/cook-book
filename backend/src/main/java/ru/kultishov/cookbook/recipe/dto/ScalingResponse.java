@@ -1,6 +1,4 @@
-package ru.kultishov.cookbook.scaling.dto;
-
-import ru.kultishov.cookbook.recipe.dto.RecipeResponse;
+package ru.kultishov.cookbook.recipe.dto;
 
 import java.math.BigDecimal;
 import java.util.List;

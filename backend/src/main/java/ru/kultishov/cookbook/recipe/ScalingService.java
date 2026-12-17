@@ -1,12 +1,11 @@
-package ru.kultishov.cookbook.scaling;
+package ru.kultishov.cookbook.recipe;
 
 import org.springframework.stereotype.Service;
-import ru.kultishov.cookbook.recipe.RecipeService;
 import ru.kultishov.cookbook.recipe.dto.RecipeResponse;
 import ru.kultishov.cookbook.recipe.dto.RecipeResponse.Ingredient;
 import ru.kultishov.cookbook.recipe.exception.RecipeValidationException;
-import ru.kultishov.cookbook.scaling.dto.ScalingRequest;
-import ru.kultishov.cookbook.scaling.dto.ScalingResponse;
+import ru.kultishov.cookbook.recipe.dto.ScalingRequest;
+import ru.kultishov.cookbook.recipe.dto.ScalingResponse;
 import ru.kultishov.cookbook.unit.Unit;
 
 import java.math.BigDecimal;
