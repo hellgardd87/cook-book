@@ -176,6 +176,18 @@ class RecipeApiTests {
     }
 
     @Test
+    void rejectsFreezingNoteForRecipeThatCannotBeFrozen() throws Exception {
+        var ingredient = new RecipeRequest.Ingredient(null, chicken, new BigDecimal("0.125"), Unit.KG, false);
+        var request = new RecipeRequest("Soup", "Description", 2, 5, 15, false, "Заморозить порциями",
+                List.of(ingredient), List.of("Cook"), Set.of(), Set.of());
+
+        create(request)
+                .andExpect(status().is(422))
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[0].field").value("freezingNoteAllowed"));
+    }
+
+    @Test
     void acceptsOmittedFlagsAndReportsMalformedJson() throws Exception {
         String request = """
                 {

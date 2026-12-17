@@ -1,7 +1,9 @@
 package ru.kultishov.cookbook.recipe.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import org.springframework.util.StringUtils;
 import ru.kultishov.cookbook.unit.Unit;
 
 import java.math.BigDecimal;
@@ -27,6 +29,12 @@ public record RecipeRequest(
         freezable = Boolean.TRUE.equals(freezable);
         categoryIds = categoryIds == null ? Set.of() : categoryIds;
         equipmentIds = equipmentIds == null ? Set.of() : equipmentIds;
+    }
+
+    @JsonIgnore
+    @AssertTrue(message = "Разрешите заморозку, чтобы добавить пояснение")
+    public boolean isFreezingNoteAllowed() {
+        return freezable || !StringUtils.hasText(freezingNote);
     }
 
     public record Ingredient(
