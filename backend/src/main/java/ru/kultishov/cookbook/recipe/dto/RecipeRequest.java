@@ -1,11 +1,9 @@
 package ru.kultishov.cookbook.recipe.dto;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.util.StringUtils;
 import ru.kultishov.cookbook.unit.Unit;
-
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
