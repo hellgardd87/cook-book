@@ -6,7 +6,7 @@ CREATE TABLE recipes (
     active_minutes INT NOT NULL,
     total_minutes INT NOT NULL,
     freezable BOOLEAN NOT NULL DEFAULT FALSE,
-    freezing_note TEXT,
+    freezing_note TEXT
 );
 
 CREATE TABLE recipe_ingredients (
