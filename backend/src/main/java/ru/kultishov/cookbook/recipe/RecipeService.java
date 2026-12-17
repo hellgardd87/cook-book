@@ -11,6 +11,7 @@ import ru.kultishov.cookbook.category.CategoryRepository;
 import ru.kultishov.cookbook.equipment.EquipmentRepository;
 import ru.kultishov.cookbook.product.Product;
 import ru.kultishov.cookbook.product.ProductRepository;
+import ru.kultishov.cookbook.recipe.Photo.RecipePhotoRepository;
 import ru.kultishov.cookbook.recipe.dto.RecipeFilter;
 import ru.kultishov.cookbook.recipe.dto.RecipeRequest;
 import ru.kultishov.cookbook.recipe.dto.RecipeResponse;
@@ -31,13 +32,16 @@ public class RecipeService {
     private static final Set<String> CATALOG_SORT_FIELDS = Set.of("title", "totalMinutes");
 
     private final RecipeRepository recipeRepository;
+    private final RecipePhotoRepository photoRepository;
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final EquipmentRepository equipmentRepository;
 
-    public RecipeService(RecipeRepository recipeRepository, ProductRepository productRepository,
-                         CategoryRepository categoryRepository, EquipmentRepository equipmentRepository) {
+    public RecipeService(RecipeRepository recipeRepository, RecipePhotoRepository photoRepository,
+                         ProductRepository productRepository, CategoryRepository categoryRepository,
+                         EquipmentRepository equipmentRepository) {
         this.recipeRepository = recipeRepository;
+        this.photoRepository = photoRepository;
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.equipmentRepository = equipmentRepository;
@@ -52,23 +56,27 @@ public class RecipeService {
         }
         Pageable catalogPage = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
                 sort.and(Sort.by("id")));
-        return recipeRepository.findAll(RecipeSpecifications.matching(filter), catalogPage)
-                .map(RecipeSummaryResponse::from);
+        Page<Recipe> recipes = recipeRepository.findAll(RecipeSpecifications.matching(filter), catalogPage);
+        Set<Integer> withPhotos = recipes.hasContent()
+                ? photoRepository.findRecipeIdsWithPhoto(recipes.stream().map(Recipe::getId).toList())
+                : Set.of();
+        return recipes.map(recipe -> RecipeSummaryResponse.from(recipe,
+                withPhotos.contains(recipe.getId()) ? photoUrl(recipe.getId()) : null));
     }
 
     public RecipeResponse findById(Integer id) {
-        return recipeRepository.findById(id).map(RecipeResponse::from)
+        return recipeRepository.findById(id).map(this::responseWithPhoto)
                 .orElseThrow(() -> new RecipeNotFoundException(id));
     }
 
     @Transactional
     public RecipeResponse create(RecipeRequest request) {
-        return save(new Recipe(), request);
+        return RecipeResponse.from(save(new Recipe(), request), null);
     }
 
     @Transactional
     public RecipeResponse update(Integer id, RecipeRequest request) {
-        return save(findForUpdate(id), request);
+        return responseWithPhoto(save(findForUpdate(id), request));
     }
 
     @Transactional
@@ -80,7 +88,16 @@ public class RecipeService {
         return recipeRepository.findByIdForUpdate(id).orElseThrow(() -> new RecipeNotFoundException(id));
     }
 
-    private RecipeResponse save(Recipe recipe, RecipeRequest request) {
+    private RecipeResponse responseWithPhoto(Recipe recipe) {
+        Integer id = recipe.getId();
+        return RecipeResponse.from(recipe, photoRepository.existsById(id) ? photoUrl(id) : null);
+    }
+
+    private String photoUrl(Integer recipeId) {
+        return "/api/v1/recipes/" + recipeId + "/photo";
+    }
+
+    private Recipe save(Recipe recipe, RecipeRequest request) {
         if (request.activeMinutes() > request.totalMinutes()) {
             throw new RecipeValidationException("totalMinutes", "Общее время не может быть меньше активного");
         }
@@ -92,7 +109,7 @@ public class RecipeService {
         recipe.replaceSteps(request.steps());
         recipe.replaceCategories(categories);
         recipe.replaceEquipment(equipment);
-        return RecipeResponse.from(recipeRepository.saveAndFlush(recipe));
+        return recipeRepository.saveAndFlush(recipe);
     }
 
     private void replaceIngredients(Recipe recipe, List<RecipeRequest.Ingredient> requested) {

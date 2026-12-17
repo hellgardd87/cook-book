@@ -20,15 +20,17 @@ public record RecipeResponse(
         int totalMinutes,
         boolean freezable,
         String freezingNote,
+        String photoUrl,
         List<Ingredient> ingredients,
         List<String> steps,
         List<CategoryResponse> categories,
         List<EquipmentResponse> equipment
 ) {
-    public static RecipeResponse from(Recipe recipe) {
+    public static RecipeResponse from(Recipe recipe, String photoUrl) {
         return new RecipeResponse(
                 recipe.getId(), recipe.getTitle(), recipe.getDescription(), recipe.getServings(),
                 recipe.getActiveMinutes(), recipe.getTotalMinutes(), recipe.isFreezable(), recipe.getFreezingNote(),
+                photoUrl,
                 recipe.getIngredients().stream().map(Ingredient::from).toList(),
                 recipe.getSteps().stream().map(RecipeStep::getInstruction).toList(),
                 recipe.getCategories().stream().map(CategoryResponse::from)
