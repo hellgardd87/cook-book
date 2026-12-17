@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Редактор рецепта · Кулинарная книга</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="/css/recipes.css">
+    <script defer src="/js/recipe-editor.js"></script>
+</head>
+<body>
+<header class="site-header">
+    <div class="layout header-inner">
+        <a class="brand" href="/recipes.html">Кулинарная книга</a>
+        <nav class="site-nav" aria-label="Разделы книги">
+            <a href="/recipes.html">Рецепты</a>
+            <a href="/">Домашние запасы</a>
+        </nav>
+    </div>
+</header>
+
+<main class="layout editor-layout">
+    <h1 id="editor-title">Добавить рецепт</h1>
+    <p id="editor-status" role="status">Загружаем редактор…</p>
+    <button id="retry-editor" class="btn btn-outline button secondary" type="button" hidden>Повторить</button>
+
+    <form id="recipe-editor" hidden>
+        <fieldset id="editor-fields" class="editor-grid">
+            <div class="editor-column">
+                <section class="card editor-panel" aria-labelledby="recipe-details">
+                    <h2 id="recipe-details">Рецепт</h2>
+                    <label class="editor-field">Название
+                        <input class="input" name="title" required maxlength="255">
+                    </label>
+                    <label class="editor-field">Краткое описание
+                        <textarea class="textarea" name="description" rows="3" required></textarea>
+                    </label>
+                    <div class="editor-times">
+                        <label class="editor-field">Порции
+                            <input class="input" name="servings" type="number" min="1" max="2147483647" step="1" value="2" required>
+                        </label>
+                        <label class="editor-field">Активное время, мин
+                            <input class="input" name="activeMinutes" type="number" min="0" max="2147483647" step="1" value="0" required>
+                        </label>
+                        <label class="editor-field">Общее время, мин
+                            <input class="input" name="totalMinutes" type="number" min="1" max="2147483647" step="1" required>
+                        </label>
+                    </div>
+                    <label class="filter-option">
+                        <input class="checkbox checkbox-sm" type="checkbox" name="freezable"> Можно замораживать
+                    </label>
+                    <label class="editor-field" id="freezing-note-field" hidden>Пояснение к заморозке
+                        <textarea class="textarea" name="freezingNote" rows="2"></textarea>
+                    </label>
+                </section>
+
+                <section class="card editor-panel" aria-labelledby="ingredient-title">
+                    <h2 id="ingredient-title">Ингредиенты</h2>
+                    <p id="products-empty" class="muted" hidden>Добавь продукты в разделе <a class="link" href="/">«Домашние запасы»</a>.</p>
+                    <div id="ingredient-rows" class="editor-rows"></div>
+                    <button class="btn btn-outline button secondary editor-add" id="add-ingredient" type="button">Добавить ингредиент</button>
+                </section>
+
+                <section class="card editor-panel" aria-labelledby="steps-title">
+                    <h2 id="steps-title">Приготовление</h2>
+                    <ol id="step-rows" class="editor-rows step-rows"></ol>
+                    <button class="btn btn-outline button secondary editor-add" id="add-step" type="button">Добавить шаг</button>
+                </section>
+            </div>
+
+            <div class="editor-column">
+                <section class="card editor-panel" aria-labelledby="photo-title">
+                    <h2 id="photo-title">Фото блюда</h2>
+                    <div class="recipe-media editor-photo">
+                        <span class="muted">Фото пока нет</span>
+                        <img id="photo-preview" class="recipe-photo" alt="Предпросмотр фото блюда" hidden>
+                    </div>
+                    <input class="file-input" id="photo-file" type="file" accept="image/jpeg,image/png" aria-labelledby="photo-title" aria-describedby="photo-hint">
+                    <p class="muted" id="photo-hint">JPEG или PNG до 5 МБ и 4096 × 4096 пикселей.</p>
+                </section>
+
+                <section class="card editor-panel" aria-labelledby="recipe-categories-title">
+                    <h2 id="recipe-categories-title">Категории</h2>
+                    <div id="editor-categories" class="filter-options"></div>
+                    <button class="btn btn-outline button secondary editor-add" id="add-category" type="button">Добавить категорию</button>
+                </section>
+
+                <section class="card editor-panel" aria-labelledby="recipe-equipment-title">
+                    <h2 id="recipe-equipment-title">Посуда и техника</h2>
+                    <div id="editor-equipment" class="filter-options"></div>
+                    <button class="btn btn-outline button secondary editor-add" id="add-equipment" type="button">Добавить посуду или технику</button>
+                </section>
+            </div>
+        </fieldset>
+
+        <div class="editor-actions">
+            <button type="submit" id="save-recipe" class="btn btn-primary button primary">Сохранить рецепт</button>
+            <a class="btn btn-outline button secondary" href="/recipes.html">В каталог</a>
+            <p id="save-status" role="status"></p>
+        </div>
+    </form>
+</main>
+
+<dialog id="dictionary-dialog" class="modal" aria-labelledby="dictionary-title">
+    <form id="dictionary-form" class="modal-box preview-inner editor-panel">
+        <h2 id="dictionary-title"></h2>
+        <label class="editor-field">Название
+            <input id="dictionary-name" class="input" name="name" required maxlength="255" autofocus>
+        </label>
+        <div class="preview-actions">
+            <button type="button" id="cancel-dictionary-entry" class="btn btn-outline button secondary">Отмена</button>
+            <button type="submit" id="save-dictionary-entry" class="btn btn-primary button primary">Добавить</button>
+        </div>
+        <p id="dictionary-status" role="status"></p>
+    </form>
+</dialog>
+
+<template id="ingredient-template">
+    <div class="ingredient-row">
+        <label class="editor-field ingredient-product">Продукт
+            <select class="select" name="productId" required>
+                <option value="">Выбрать продукт</option>
+            </select>
+        </label>
+        <label class="editor-field">Количество
+            <input class="input" name="amount" type="number" min="0" step="any" required>
+        </label>
+        <label class="editor-field">Единица
+            <select class="select" name="unit" required>
+                <option value="G">г</option>
+                <option value="KG">кг</option>
+                <option value="ML">мл</option>
+                <option value="L">л</option>
+                <option value="PCS">шт.</option>
+            </select>
+        </label>
+        <label class="filter-option">
+            <input class="checkbox checkbox-sm" name="toTaste" type="checkbox"> По вкусу
+        </label>
+        <button class="btn btn-link text-button remove-row" type="button" aria-label="Удалить ингредиент">Убрать</button>
+    </div>
+</template>
+
+<template id="step-template">
+    <li class="step-row">
+        <textarea class="textarea" rows="2" required aria-label="Текст шага"></textarea>
+        <button class="btn btn-link text-button remove-row" type="button" aria-label="Удалить шаг">Убрать</button>
+    </li>
+</template>
+</body>
+</html>

@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import ru.kultishov.cookbook.recipe.Photo.RecipePhotoService;
+import ru.kultishov.cookbook.recipe.photo.RecipePhotoService;
 import ru.kultishov.cookbook.recipe.dto.RecipeFilter;
 import ru.kultishov.cookbook.recipe.dto.RecipeRequest;
 import ru.kultishov.cookbook.recipe.dto.RecipeResponse;

@@ -1,4 +1,4 @@
-package ru.kultishov.cookbook.recipe.Photo;
+package ru.kultishov.cookbook.recipe.photo;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

@@ -50,7 +50,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(InvalidRecipePhotoException.class)
     public ProblemDetail handleInvalidRecipePhoto(InvalidRecipePhotoException exception) {
-        return validationError(HttpStatus.CONFLICT,
+        return validationError(HttpStatus.BAD_REQUEST,
                 List.of(new FieldViolation(exception.getField(), exception.getMessage())));
     }
 
