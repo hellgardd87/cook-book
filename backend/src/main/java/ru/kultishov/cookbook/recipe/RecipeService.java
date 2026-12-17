@@ -11,7 +11,7 @@ import ru.kultishov.cookbook.category.CategoryRepository;
 import ru.kultishov.cookbook.equipment.EquipmentRepository;
 import ru.kultishov.cookbook.product.Product;
 import ru.kultishov.cookbook.product.ProductRepository;
-import ru.kultishov.cookbook.recipe.Photo.RecipePhotoRepository;
+import ru.kultishov.cookbook.recipe.photo.RecipePhotoRepository;
 import ru.kultishov.cookbook.recipe.dto.RecipeFilter;
 import ru.kultishov.cookbook.recipe.dto.RecipeRequest;
 import ru.kultishov.cookbook.recipe.dto.RecipeResponse;

@@ -1,4 +1,4 @@
-package ru.kultishov.cookbook.recipe.Photo;
+package ru.kultishov.cookbook.recipe.photo;
 
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;

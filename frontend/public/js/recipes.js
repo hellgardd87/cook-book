@@ -28,18 +28,23 @@ const previewTitle = document.querySelector("#preview-title");
 const previewStatus = document.querySelector("#preview-status");
 const previewContent = document.querySelector("#preview-content");
 const editRecipe = document.querySelector("#edit-recipe");
+const deleteRecipe = document.querySelector("#delete-recipe");
 
 let currentQuery = new URLSearchParams(window.location.search);
 let catalogRequest;
 let previewRequest;
 
-async function fetchJson(url, signal) {
-    const response = await fetch(url, {signal});
+async function request(url, options) {
+    const response = await fetch(url, options);
     if (!response.ok) {
         const detail = await response.json().catch(() => null);
         throw new Error(detail?.detail ?? "Попробуй ещё раз через несколько секунд.");
     }
-    return response.json();
+    return response;
+}
+
+async function fetchJson(url, signal) {
+    return (await request(url, {signal})).json();
 }
 
 function syncCheckboxes(container, name) {
@@ -230,6 +235,8 @@ async function openRecipe(summary) {
     previewStatus.textContent = "Загружаем рецепт…";
     previewContent.replaceChildren();
     editRecipe.hidden = true;
+    deleteRecipe.hidden = true;
+    deleteRecipe.disabled = false;
     preview.showModal();
 
     try {
@@ -239,8 +246,27 @@ async function openRecipe(summary) {
         renderPreview(recipe);
         editRecipe.href = `/recipe-editor.html?id=${recipe.id}`;
         editRecipe.hidden = false;
+        deleteRecipe.onclick = () => removeRecipe(recipe, signal);
+        deleteRecipe.hidden = false;
     } catch (error) {
         if (!signal.aborted) previewStatus.textContent = `Не удалось открыть рецепт. ${error.message}`;
+    }
+}
+
+async function removeRecipe(recipe, signal) {
+    if (!window.confirm(`Удалить рецепт «${recipe.title}»?`)) return;
+
+    deleteRecipe.disabled = true;
+    previewStatus.textContent = "Удаляем рецепт…";
+    try {
+        await request(`${RECIPES_URL}/${recipe.id}`, {method: "DELETE"});
+        if (!signal.aborted) preview.close();
+        await loadCatalog();
+        if (!preview.open) results.focus();
+    } catch (error) {
+        if (!signal.aborted) previewStatus.textContent = `Не удалось удалить рецепт. ${error.message}`;
+    } finally {
+        if (!signal.aborted) deleteRecipe.disabled = false;
     }
 }
 

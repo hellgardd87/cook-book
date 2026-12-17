@@ -15,11 +15,21 @@ const photoInput = document.querySelector("#photo-file");
 const photoPreview = document.querySelector("#photo-preview");
 const freezable = form.elements.namedItem("freezable");
 const freezingNote = document.querySelector("#freezing-note-field");
+const categoryOptions = document.querySelector("#editor-categories");
+const equipmentOptions = document.querySelector("#editor-equipment");
+const dictionaryDialog = document.querySelector("#dictionary-dialog");
+const dictionaryForm = document.querySelector("#dictionary-form");
+const dictionaryTitle = document.querySelector("#dictionary-title");
+const dictionaryName = document.querySelector("#dictionary-name");
+const dictionaryStatus = document.querySelector("#dictionary-status");
+const saveDictionaryEntry = document.querySelector("#save-dictionary-entry");
+const cancelDictionaryEntry = document.querySelector("#cancel-dictionary-entry");
 
 let recipeId = new URLSearchParams(location.search).get("id");
 let products = [];
 let savedPhotoUrl;
 let previewUrl;
+let activeDictionary;
 
 async function request(url, options) {
     const response = await fetch(url, options);
@@ -38,18 +48,28 @@ function renderOptions(container, options, name, selected) {
         container.replaceChildren(empty);
         return;
     }
-    container.replaceChildren(...options.map(option => {
-        const label = document.createElement("label");
-        label.className = "filter-option";
-        const input = document.createElement("input");
-        input.className = "checkbox checkbox-sm";
-        input.name = name;
-        input.type = "checkbox";
-        input.value = option.id;
-        input.checked = selected.has(option.id);
-        label.append(input, option.name);
-        return label;
-    }));
+    container.replaceChildren(...options.map(option => dictionaryOption(option, name, selected.has(option.id))));
+}
+
+function dictionaryOption(option, name, checked) {
+    const label = document.createElement("label");
+    label.className = "filter-option";
+    const input = document.createElement("input");
+    input.className = "checkbox checkbox-sm";
+    input.name = name;
+    input.type = "checkbox";
+    input.value = option.id;
+    input.checked = checked;
+    label.append(input, option.name);
+    return label;
+}
+
+function openDictionary(dictionary) {
+    activeDictionary = dictionary;
+    dictionaryForm.reset();
+    dictionaryTitle.textContent = dictionary.title;
+    dictionaryStatus.textContent = "";
+    dictionaryDialog.showModal();
 }
 
 function addIngredient(ingredient) {
@@ -129,9 +149,9 @@ async function loadEditor() {
             showPhoto(savedPhotoUrl);
         }
         freezingNote.hidden = !freezable.checked;
-        renderOptions(document.querySelector("#editor-categories"), categories, "categoryIds",
+        renderOptions(categoryOptions, categories, "categoryIds",
             new Set(recipe?.categories.map(category => category.id)));
-        renderOptions(document.querySelector("#editor-equipment"), equipment, "equipmentIds",
+        renderOptions(equipmentOptions, equipment, "equipmentIds",
             new Set(recipe?.equipment.map(item => item.id)));
         const ingredients = recipe?.ingredients.length ? recipe.ingredients : [null];
         const steps = recipe?.steps.length ? recipe.steps : [""];
@@ -170,6 +190,47 @@ function readRecipe() {
         })
     };
 }
+
+dictionaryForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    const name = dictionaryName.value.trim();
+    if (!name) {
+        dictionaryStatus.textContent = "Введите название.";
+        dictionaryName.focus();
+        return;
+    }
+
+    const {url, container, field} = activeDictionary;
+    for (const control of dictionaryForm.elements) control.disabled = true;
+    dictionaryStatus.textContent = "Добавляем…";
+    try {
+        const response = await request(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({name})
+        });
+        const option = dictionaryOption(await response.json(), field, true);
+        if (!container.querySelector("input")) container.replaceChildren();
+        container.append(option);
+        dictionaryDialog.close();
+        option.querySelector("input").focus();
+    } catch (error) {
+        dictionaryStatus.textContent = `Не удалось добавить запись. ${error.message}`;
+    } finally {
+        for (const control of dictionaryForm.elements) control.disabled = false;
+    }
+});
+
+document.querySelector("#add-category").addEventListener("click", () => openDictionary({
+    title: "Новая категория", url: "/api/v1/categories", container: categoryOptions, field: "categoryIds"
+}));
+document.querySelector("#add-equipment").addEventListener("click", () => openDictionary({
+    title: "Новая посуда или техника", url: "/api/v1/equipment", container: equipmentOptions, field: "equipmentIds"
+}));
+cancelDictionaryEntry.addEventListener("click", () => dictionaryDialog.close());
+dictionaryDialog.addEventListener("cancel", event => {
+    if (saveDictionaryEntry.disabled) event.preventDefault();
+});
 
 photoPreview.addEventListener("error", () => { photoPreview.hidden = true; });
 photoInput.addEventListener("change", () => {

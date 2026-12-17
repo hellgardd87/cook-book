@@ -83,11 +83,13 @@
                 <section class="card editor-panel" aria-labelledby="recipe-categories-title">
                     <h2 id="recipe-categories-title">Категории</h2>
                     <div id="editor-categories" class="filter-options"></div>
+                    <button class="btn btn-outline button secondary editor-add" id="add-category" type="button">Добавить категорию</button>
                 </section>
 
                 <section class="card editor-panel" aria-labelledby="recipe-equipment-title">
                     <h2 id="recipe-equipment-title">Посуда и техника</h2>
                     <div id="editor-equipment" class="filter-options"></div>
+                    <button class="btn btn-outline button secondary editor-add" id="add-equipment" type="button">Добавить посуду или технику</button>
                 </section>
             </div>
         </fieldset>
@@ -99,6 +101,20 @@
         </div>
     </form>
 </main>
+
+<dialog id="dictionary-dialog" class="modal" aria-labelledby="dictionary-title">
+    <form id="dictionary-form" class="modal-box preview-inner editor-panel">
+        <h2 id="dictionary-title"></h2>
+        <label class="editor-field">Название
+            <input id="dictionary-name" class="input" name="name" required maxlength="255" autofocus>
+        </label>
+        <div class="preview-actions">
+            <button type="button" id="cancel-dictionary-entry" class="btn btn-outline button secondary">Отмена</button>
+            <button type="submit" id="save-dictionary-entry" class="btn btn-primary button primary">Добавить</button>
+        </div>
+        <p id="dictionary-status" role="status"></p>
+    </form>
+</dialog>
 
 <template id="ingredient-template">
     <div class="ingredient-row">
