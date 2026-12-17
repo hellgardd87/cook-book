@@ -60,7 +60,7 @@ class ScalingServiceTests {
     }
 
     private RecipeResponse recipe(int servings, Ingredient... ingredients) {
-        return new RecipeResponse(1, "Рецепт", "Описание", servings, 10, 30, false, null,
+        return new RecipeResponse(1, "Рецепт", "Описание", servings, 10, 30, false, null, null,
                 List.of(ingredients), List.of("Приготовить"), List.of(), List.of());
     }
 }
