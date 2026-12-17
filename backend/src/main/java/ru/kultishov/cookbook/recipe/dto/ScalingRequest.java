@@ -1,4 +1,4 @@
-package ru.kultishov.cookbook.scaling.dto;
+package ru.kultishov.cookbook.recipe.dto;
 
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Digits;

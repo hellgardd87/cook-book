@@ -1,6 +1,7 @@
 package ru.kultishov.cookbook.recipe;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.CacheControl;
@@ -15,16 +16,24 @@ import ru.kultishov.cookbook.recipe.dto.RecipeFilter;
 import ru.kultishov.cookbook.recipe.dto.RecipeRequest;
 import ru.kultishov.cookbook.recipe.dto.RecipeResponse;
 import ru.kultishov.cookbook.recipe.dto.RecipeSummaryResponse;
+import ru.kultishov.cookbook.recipe.dto.AvailabilityResponse;
+import ru.kultishov.cookbook.recipe.dto.ScalingRequest;
+import ru.kultishov.cookbook.recipe.dto.ScalingResponse;
 
 @RestController
 @RequestMapping("/api/v1/recipes")
 public class RecipeController {
     private final RecipeService recipeService;
     private final RecipePhotoService photoService;
+    private final ScalingService scalingService;
+    private final RecipeAvailabilityService availabilityService;
 
-    public RecipeController(RecipeService recipeService, RecipePhotoService photoService) {
+    public RecipeController(RecipeService recipeService, RecipePhotoService photoService,
+                            ScalingService scalingService, RecipeAvailabilityService availabilityService) {
         this.recipeService = recipeService;
         this.photoService = photoService;
+        this.scalingService = scalingService;
+        this.availabilityService = availabilityService;
     }
 
     @GetMapping
@@ -48,6 +57,18 @@ public class RecipeController {
     @PutMapping("/{id}")
     public RecipeResponse update(@PathVariable Integer id, @Valid @RequestBody RecipeRequest request) {
         return recipeService.update(id, request);
+    }
+
+    @PostMapping("/{recipeId}/scale")
+    public ScalingResponse scale(@PathVariable @Positive Integer recipeId,
+                                 @Valid @RequestBody ScalingRequest request) {
+        return scalingService.scale(recipeId, request);
+    }
+
+    @GetMapping("/{recipeId}/availability")
+    public AvailabilityResponse availability(@PathVariable @Positive Integer recipeId,
+                                             @RequestParam(required = false) @Positive Integer servings) {
+        return availabilityService.calculate(recipeId, servings);
     }
 
     @GetMapping("/{id}/photo")

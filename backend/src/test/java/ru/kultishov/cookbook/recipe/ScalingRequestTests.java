@@ -1,4 +1,4 @@
-package ru.kultishov.cookbook.scaling;
+package ru.kultishov.cookbook.recipe;
 
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -6,7 +6,7 @@ import jakarta.validation.ValidatorFactory;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import ru.kultishov.cookbook.scaling.dto.ScalingRequest;
+import ru.kultishov.cookbook.recipe.dto.ScalingRequest;
 import ru.kultishov.cookbook.unit.Unit;
 
 import java.math.BigDecimal;
