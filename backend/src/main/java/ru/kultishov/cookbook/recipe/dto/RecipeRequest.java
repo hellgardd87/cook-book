@@ -31,7 +31,6 @@ public record RecipeRequest(
         equipmentIds = equipmentIds == null ? Set.of() : equipmentIds;
     }
 
-    @JsonIgnore
     @AssertTrue(message = "Разрешите заморозку, чтобы добавить пояснение")
     public boolean isFreezingNoteAllowed() {
         return freezable || !StringUtils.hasText(freezingNote);
