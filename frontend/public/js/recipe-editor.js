@@ -1,0 +1,232 @@
+const RECIPES_URL = "/api/v1/recipes";
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const PHOTO_TYPES = ["image/jpeg", "image/png"];
+
+const form = document.querySelector("#recipe-editor");
+const fields = document.querySelector("#editor-fields");
+const title = document.querySelector("#editor-title");
+const status = document.querySelector("#editor-status");
+const retry = document.querySelector("#retry-editor");
+const save = document.querySelector("#save-recipe");
+const saveStatus = document.querySelector("#save-status");
+const ingredientRows = document.querySelector("#ingredient-rows");
+const stepRows = document.querySelector("#step-rows");
+const photoInput = document.querySelector("#photo-file");
+const photoPreview = document.querySelector("#photo-preview");
+const freezable = form.elements.namedItem("freezable");
+const freezingNote = document.querySelector("#freezing-note-field");
+
+let recipeId = new URLSearchParams(location.search).get("id");
+let products = [];
+let savedPhotoUrl;
+let previewUrl;
+
+async function request(url, options) {
+    const response = await fetch(url, options);
+    if (!response.ok) {
+        const problem = await response.json().catch(() => null);
+        throw new Error(problem?.errors?.[0]?.message ?? problem?.detail ?? "Попробуй ещё раз.");
+    }
+    return response;
+}
+
+function renderOptions(container, options, name, selected) {
+    if (!options.length) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "Справочник пока пуст.";
+        container.replaceChildren(empty);
+        return;
+    }
+    container.replaceChildren(...options.map(option => {
+        const label = document.createElement("label");
+        label.className = "filter-option";
+        const input = document.createElement("input");
+        input.className = "checkbox checkbox-sm";
+        input.name = name;
+        input.type = "checkbox";
+        input.value = option.id;
+        input.checked = selected.has(option.id);
+        label.append(input, option.name);
+        return label;
+    }));
+}
+
+function addIngredient(ingredient) {
+    const row = document.querySelector("#ingredient-template").content.firstElementChild.cloneNode(true);
+    const product = row.querySelector("[name=productId]");
+    const amount = row.querySelector("[name=amount]");
+    const unit = row.querySelector("[name=unit]");
+    const toTaste = row.querySelector("[name=toTaste]");
+    for (const item of products) product.add(new Option(item.name, item.id));
+    if (ingredient) {
+        row.dataset.id = ingredient.id;
+        product.value = ingredient.productId;
+        amount.value = ingredient.amount ?? "";
+        unit.value = ingredient.unit ?? "G";
+        toTaste.checked = ingredient.toTaste;
+    }
+    function syncQuantity() {
+        amount.disabled = toTaste.checked;
+        unit.disabled = toTaste.checked;
+    }
+    toTaste.addEventListener("change", syncQuantity);
+    syncQuantity();
+    addRow(ingredientRows, row);
+    return product;
+}
+
+function addStep(instruction = "") {
+    const row = document.querySelector("#step-template").content.firstElementChild.cloneNode(true);
+    const text = row.querySelector("textarea");
+    text.value = instruction;
+    addRow(stepRows, row);
+    return text;
+}
+
+function addRow(container, row) {
+    row.querySelector(".remove-row").addEventListener("click", () => {
+        row.remove();
+        refreshRemoveButtons(container);
+    });
+    container.append(row);
+    refreshRemoveButtons(container);
+}
+
+function refreshRemoveButtons(container) {
+    for (const button of container.querySelectorAll(".remove-row")) {
+        button.disabled = container.childElementCount === 1;
+    }
+}
+
+function showPhoto(url) {
+    photoPreview.hidden = !url;
+    if (url) photoPreview.src = url;
+    else photoPreview.removeAttribute("src");
+}
+
+async function loadEditor() {
+    retry.hidden = true;
+    status.hidden = false;
+    status.textContent = "Загружаем редактор…";
+    try {
+        if (recipeId && !/^[1-9]\d*$/.test(recipeId)) throw new Error("Проверь адрес рецепта.");
+        const [productList, categories, equipment, recipe] = await Promise.all([
+            request("/api/v1/products").then(response => response.json()),
+            request("/api/v1/categories").then(response => response.json()),
+            request("/api/v1/equipment").then(response => response.json()),
+            recipeId ? request(`${RECIPES_URL}/${recipeId}`).then(response => response.json()) : null
+        ]);
+        products = productList;
+        document.querySelector("#products-empty").hidden = products.length > 0;
+        if (recipe) {
+            title.textContent = "Редактировать рецепт";
+            for (const name of ["title", "description", "servings", "activeMinutes", "totalMinutes", "freezingNote"]) {
+                form.elements.namedItem(name).value = recipe[name] ?? "";
+            }
+            freezable.checked = recipe.freezable;
+            savedPhotoUrl = recipe.photoUrl;
+            showPhoto(savedPhotoUrl);
+        }
+        freezingNote.hidden = !freezable.checked;
+        renderOptions(document.querySelector("#editor-categories"), categories, "categoryIds",
+            new Set(recipe?.categories.map(category => category.id)));
+        renderOptions(document.querySelector("#editor-equipment"), equipment, "equipmentIds",
+            new Set(recipe?.equipment.map(item => item.id)));
+        const ingredients = recipe?.ingredients.length ? recipe.ingredients : [null];
+        const steps = recipe?.steps.length ? recipe.steps : [""];
+        ingredients.forEach(addIngredient);
+        steps.forEach(addStep);
+        status.hidden = true;
+        form.hidden = false;
+    } catch (error) {
+        status.textContent = `Не удалось открыть редактор. ${error.message}`;
+        retry.hidden = false;
+    }
+}
+
+function readRecipe() {
+    const values = new FormData(form);
+    return {
+        title: values.get("title").trim(),
+        description: values.get("description").trim(),
+        servings: Number(values.get("servings")),
+        activeMinutes: Number(values.get("activeMinutes")),
+        totalMinutes: Number(values.get("totalMinutes")),
+        freezable: freezable.checked,
+        freezingNote: freezable.checked ? values.get("freezingNote").trim() || null : null,
+        categoryIds: values.getAll("categoryIds").map(Number),
+        equipmentIds: values.getAll("equipmentIds").map(Number),
+        steps: Array.from(stepRows.querySelectorAll("textarea"), step => step.value.trim()),
+        ingredients: Array.from(ingredientRows.children, row => {
+            const toTaste = row.querySelector("[name=toTaste]").checked;
+            return {
+                id: row.dataset.id ? Number(row.dataset.id) : null,
+                productId: Number(row.querySelector("[name=productId]").value),
+                amount: toTaste ? null : row.querySelector("[name=amount]").value,
+                unit: toTaste ? null : row.querySelector("[name=unit]").value,
+                toTaste
+            };
+        })
+    };
+}
+
+photoPreview.addEventListener("error", () => { photoPreview.hidden = true; });
+photoInput.addEventListener("change", () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    photoInput.setCustomValidity("");
+    const file = photoInput.files[0];
+    if (file && (file.size > MAX_PHOTO_BYTES || !PHOTO_TYPES.includes(file.type))) {
+        photoInput.setCustomValidity("Выбери JPEG или PNG размером до 5 МБ.");
+        photoInput.reportValidity();
+    } else if (file) {
+        previewUrl = URL.createObjectURL(file);
+    }
+    showPhoto(previewUrl ?? savedPhotoUrl);
+});
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const body = JSON.stringify(readRecipe());
+    const file = photoInput.files[0];
+    let recipeSaved = false;
+    fields.disabled = true;
+    save.disabled = true;
+    saveStatus.textContent = "Сохраняем рецепт…";
+    try {
+        const url = recipeId ? `${RECIPES_URL}/${recipeId}` : RECIPES_URL;
+        const response = await request(url, {
+            method: recipeId ? "PUT" : "POST", headers: {"Content-Type": "application/json"}, body
+        });
+        const saved = await response.json();
+        recipeSaved = true;
+        recipeId = saved.id;
+        savedPhotoUrl = saved.photoUrl;
+        history.replaceState(null, "", `/recipe-editor.html?id=${recipeId}`);
+
+        if (file) {
+            title.textContent = "Редактировать рецепт";
+            ingredientRows.replaceChildren();
+            saved.ingredients.forEach(addIngredient);
+            saveStatus.textContent = "Загружаем фото…";
+            const upload = new FormData();
+            upload.set("photo", file);
+            await request(`${RECIPES_URL}/${recipeId}/photo`, {method: "PUT", body: upload});
+        }
+        location.assign("/recipes.html");
+    } catch (error) {
+        saveStatus.textContent = recipeSaved
+            ? `Рецепт сохранён. Не удалось загрузить фото. ${error.message}`
+            : `Не удалось сохранить рецепт. ${error.message}`;
+    } finally {
+        fields.disabled = false;
+        save.disabled = false;
+    }
+});
+
+freezable.addEventListener("change", () => { freezingNote.hidden = !freezable.checked; });
+document.querySelector("#add-ingredient").addEventListener("click", () => addIngredient().focus());
+document.querySelector("#add-step").addEventListener("click", () => addStep().focus());
+retry.addEventListener("click", loadEditor);
+loadEditor();

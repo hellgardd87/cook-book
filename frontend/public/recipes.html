@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Каталог рецептов · Кулинарная книга</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="/css/recipes.css">
+    <script defer src="/js/recipes.js"></script>
+</head>
+<body>
+<header class="site-header">
+    <div class="layout header-inner">
+        <a class="brand" href="/recipes.html">Кулинарная книга</a>
+        <nav class="site-nav" aria-label="Разделы книги">
+            <a href="/recipes.html" aria-current="page">Рецепты</a>
+            <a href="/">Домашние запасы</a>
+        </nav>
+        <a class="btn btn-primary button primary" href="/recipe-editor.html">Добавить рецепт</a>
+    </div>
+</header>
+
+<main class="layout">
+    <h1>Каталог рецептов</h1>
+
+    <div class="catalog-layout">
+        <aside aria-labelledby="filter-title">
+            <form id="catalog-filters" class="card filters">
+                <div class="filter-heading">
+                    <h2 id="filter-title">Фильтры</h2>
+                    <button class="btn btn-link text-button" id="reset-filters" type="button">Сбросить</button>
+                </div>
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">Категории</legend>
+                    <div class="filter-options" id="category-options">
+                        <p class="muted">Загружаем категории…</p>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">Посуда и техника</legend>
+                    <div class="filter-options" id="equipment-options">
+                        <p class="muted">Загружаем посуду…</p>
+                    </div>
+                </fieldset>
+
+                <div class="filter-field">
+                    <label for="max-time">Общее время</label>
+                    <div class="time-field">
+                        <input class="input" id="max-time" name="maxTotalMinutes" type="number" placeholder="До" min="1" max="2147483647" step="1" aria-describedby="minutes">
+                        <span id="minutes">мин</span>
+                    </div>
+                </div>
+
+                <div class="filter-field">
+                    <label for="freezable">Заморозка</label>
+                    <select class="select" id="freezable" name="freezable">
+                        <option value="">Любая</option>
+                        <option value="true">Можно замораживать</option>
+                        <option value="false">Нельзя замораживать</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary button primary apply-filters" type="submit">Показать рецепты</button>
+            </form>
+        </aside>
+
+        <section id="catalog-results" class="catalog-results" aria-label="Результаты поиска" tabindex="-1">
+            <div class="results-toolbar">
+                <div class="search-box">
+                    <input class="input" id="search" form="catalog-filters" name="q" type="search" aria-label="Поиск по названию" placeholder="Поиск по названию">
+                    <button class="btn btn-primary button primary" form="catalog-filters" type="submit">Найти</button>
+                </div>
+                <div class="sort-field">
+                    <label for="catalog-sort">Сортировка</label>
+                    <select class="select" id="catalog-sort" form="catalog-filters" name="sort">
+                        <option value="title,asc">Название ↑</option>
+                        <option value="title,desc">Название ↓</option>
+                        <option value="totalMinutes,asc">Сначала быстрые</option>
+                        <option value="totalMinutes,desc">Сначала долгие</option>
+                    </select>
+                </div>
+            </div>
+            <p id="catalog-status" class="muted" role="status">Загружаем рецепты…</p>
+
+            <div id="catalog-message" class="card message" hidden>
+                <h2 id="message-title"></h2>
+                <p id="message-detail"></p>
+                <button id="retry-catalog" class="btn btn-outline button secondary" type="button" hidden>Повторить</button>
+            </div>
+            <div id="recipe-list" class="recipe-grid" aria-busy="true"></div>
+
+            <nav id="catalog-pagination" class="pagination" aria-label="Страницы каталога" hidden>
+                <button class="btn btn-outline button secondary" id="previous-page" type="button">Назад</button>
+                <span id="page-position"></span>
+                <button class="btn btn-outline button secondary" id="next-page" type="button">Дальше</button>
+            </nav>
+        </section>
+    </div>
+
+    <noscript><p class="message">Включи JavaScript, чтобы загрузить рецепты.</p></noscript>
+</main>
+
+<template id="recipe-template">
+    <article class="card recipe-card">
+        <div class="recipe-media">
+            <span class="muted">Фото пока нет</span>
+            <img class="recipe-photo" alt="" loading="lazy" decoding="async" hidden>
+        </div>
+        <div class="recipe-card-content">
+            <span class="badge freezing-label" hidden>Можно заморозить</span>
+            <h2 class="recipe-title"></h2>
+            <p class="recipe-description"></p>
+            <dl class="recipe-facts">
+                <div><dt>Всего</dt><dd class="total-time"></dd></div>
+                <div><dt>Активно</dt><dd class="active-time"></dd></div>
+                <div><dt>Порции</dt><dd class="servings"></dd></div>
+            </dl>
+            <button class="btn btn-link text-button open-recipe" type="button">Открыть рецепт <span aria-hidden="true">→</span></button>
+        </div>
+    </article>
+</template>
+
+<dialog id="recipe-preview" class="modal" aria-labelledby="preview-title">
+    <div class="modal-box preview-inner">
+        <form method="dialog" class="preview-actions">
+            <a id="edit-recipe" class="btn btn-primary button primary" hidden>Редактировать</a>
+            <button type="submit" class="btn btn-outline button secondary" autofocus>Закрыть</button>
+        </form>
+        <h2 id="preview-title"></h2>
+        <p id="preview-status" role="status"></p>
+        <div id="preview-content"></div>
+    </div>
+</dialog>
+</body>
+</html>
