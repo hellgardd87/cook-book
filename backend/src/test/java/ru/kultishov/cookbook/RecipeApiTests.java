@@ -148,7 +148,7 @@ class RecipeApiTests {
                 .andExpect(jsonPath("$.page.totalElements").value(1))
                 .andExpect(jsonPath("$.content[0].title").value(endsWith("100%")));
         mvc.perform(get(URL).param("sort", "description,asc"))
-                .andExpect(status().is(422))
+                .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.errors[0].field").value("sort"));
     }
@@ -156,22 +156,22 @@ class RecipeApiTests {
     @Test
     void returnsFieldErrorsForInvalidRecipeRequests() throws Exception {
         mvc.perform(post(URL).contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().is(422))
+                .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.errors[?(@.field == 'ingredients')]").isNotEmpty());
 
         create(request("Impossible times", 1, false, Set.of(), Set.of()))
-                .andExpect(status().is(422))
+                .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("totalMinutes"));
 
         var invalidIngredient = new RecipeRequest.Ingredient(null, chicken, null, null, false);
         create(new RecipeRequest("Soup", "Description", 1, 0, 10, true, null,
                 List.of(invalidIngredient), List.of("Cook"), Set.of(), Set.of()))
-                .andExpect(status().is(422))
+                .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("ingredients[0].amount"));
 
         create(request("Unknown category", 10, false, Set.of(Integer.MAX_VALUE), Set.of()))
-                .andExpect(status().is(422))
+                .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("categoryIds"));
     }
 
@@ -182,7 +182,7 @@ class RecipeApiTests {
                 List.of(ingredient), List.of("Cook"), Set.of(), Set.of());
 
         create(request)
-                .andExpect(status().is(422))
+                .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.errors[0].field").value("freezingNoteAllowed"));
     }
