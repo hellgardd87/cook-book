@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
     <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="/css/recipes.css">
-    <script defer src="/js/recipe-editor.js"></script>
+    <script type="module" src="/js/recipe-editor.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -16,6 +16,7 @@
         <nav class="site-nav" aria-label="Разделы книги">
             <a href="/recipes.html">Рецепты</a>
             <a href="/">Домашние запасы</a>
+            <a href="/dictionaries.html">Справочники</a>
         </nav>
     </div>
 </header>
@@ -57,7 +58,6 @@
 
                 <section class="card editor-panel" aria-labelledby="ingredient-title">
                     <h2 id="ingredient-title">Ингредиенты</h2>
-                    <p id="products-empty" class="muted" hidden>Добавь продукты в разделе <a class="link" href="/">«Домашние запасы»</a>.</p>
                     <div id="ingredient-rows" class="editor-rows"></div>
                     <button class="btn btn-outline button secondary editor-add" id="add-ingredient" type="button">Добавить ингредиент</button>
                 </section>
@@ -118,11 +118,14 @@
 
 <template id="ingredient-template">
     <div class="ingredient-row">
-        <label class="editor-field ingredient-product">Продукт
-            <select class="select" name="productId" required>
-                <option value="">Выбрать продукт</option>
-            </select>
-        </label>
+        <div class="ingredient-product">
+            <label class="editor-field">Продукт
+                <select class="select" name="productId" required>
+                    <option value="">Выбрать продукт</option>
+                </select>
+            </label>
+            <button class="btn btn-link text-button add-product" type="button">Новый продукт</button>
+        </div>
         <label class="editor-field">Количество
             <input class="input" name="amount" type="number" min="0" step="any" required>
         </label>

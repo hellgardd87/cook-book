@@ -1,6 +1,7 @@
 package ru.kultishov.cookbook.equipment;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.kultishov.cookbook.equipment.dto.EquipmentRequest;
@@ -28,5 +29,11 @@ public class EquipmentController {
     @GetMapping
     public List<EquipmentResponse> findAll() {
         return equipmentService.findAll();
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable @Positive Integer id) {
+        equipmentService.delete(id);
     }
 }

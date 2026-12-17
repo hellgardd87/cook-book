@@ -3,6 +3,8 @@ package ru.kultishov.cookbook;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -18,9 +20,11 @@ import tools.jackson.databind.json.JsonMapper;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.endsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -112,6 +116,65 @@ class RecipeApiTests {
                 .param("id", recipeId).query(Long.class).single()).isZero();
         assertThat(jdbc.sql("select count(*) from products where id in (:chicken, :salt)")
                 .param("chicken", chicken).param("salt", salt).query(Long.class).single()).isEqualTo(2);
+    }
+
+    @Test
+    void leavesRecipeIntactWhenUpdateReferencesAnUnknownCategory() throws Exception {
+        var created = create(request("Soup", 25, false, Set.of(soup), Set.of(pan)))
+                .andExpect(status().isCreated()).andReturn().getResponse();
+        var original = JSON.readTree(created.getContentAsString());
+        int recipeId = original.get("id").asInt();
+        int ingredientId = original.get("ingredients").get(0).get("id").asInt();
+
+        var rejected = request("Changed title", 30, true, Set.of(Integer.MAX_VALUE), Set.of(oven));
+        mvc.perform(put(URL + "/{id}", recipeId).contentType(MediaType.APPLICATION_JSON)
+                        .content(JSON.writeValueAsString(rejected)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("categoryIds"));
+
+        entityManager.clear();
+        mvc.perform(get(URL + "/{id}", recipeId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Soup"))
+                .andExpect(jsonPath("$.totalMinutes").value(25))
+                .andExpect(jsonPath("$.ingredients[0].id").value(ingredientId))
+                .andExpect(jsonPath("$.categories[0].id").value(soup))
+                .andExpect(jsonPath("$.equipment[0].id").value(pan));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"products", "categories", "equipment"})
+    void deletesUnusedDictionaryEntries(String dictionary) throws Exception {
+        int id = Map.of("products", chicken, "categories", soup, "equipment", pan).get(dictionary);
+        String path = "/api/v1/" + dictionary;
+
+        mvc.perform(delete(path + "/{id}", id)).andExpect(status().isNoContent());
+        mvc.perform(get(path)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == %d)]", id).isEmpty());
+        mvc.perform(delete(path + "/{id}", id)).andExpect(status().isNoContent());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"products", "categories", "equipment"})
+    void refusesToDeleteDictionaryEntriesUsedInRecipes(String dictionary) throws Exception {
+        int id = Map.of("products", chicken, "categories", soup, "equipment", pan).get(dictionary);
+        create(request("Soup", 25, false, Set.of(soup), Set.of(pan))).andExpect(status().isCreated());
+
+        mvc.perform(delete("/api/v1/" + dictionary + "/{id}", id))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value(containsString("используется в рецептах")));
+    }
+
+    @Test
+    void deletingAnUnusedProductAlsoDeletesItsStock() throws Exception {
+        jdbc.sql("insert into stock(product_id, amount, unit) values (:id, 100, 'G')")
+                .param("id", chicken).update();
+
+        mvc.perform(delete("/api/v1/products/{id}", chicken)).andExpect(status().isNoContent());
+
+        assertThat(jdbc.sql("select count(*) from stock where product_id = :id")
+                .param("id", chicken).query(Long.class).single()).isZero();
     }
 
     @Test

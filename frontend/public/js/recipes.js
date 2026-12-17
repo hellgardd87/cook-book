@@ -1,8 +1,10 @@
 const PAGE_SIZE = 9;
 const RECIPES_URL = "/api/v1/recipes";
 const units = {G: "г", KG: "кг", ML: "мл", L: "л", PCS: "шт."};
+const unitGroups = [["G", "KG"], ["ML", "L"], ["PCS"]];
 const filterNames = ["q", "categoryIds", "equipmentIds", "maxTotalMinutes", "freezable"];
 const numberFormat = new Intl.NumberFormat("ru-RU");
+const quantityFormat = new Intl.NumberFormat("ru-RU", {maximumSignificantDigits: 15});
 
 const form = document.querySelector("#catalog-filters");
 const search = document.querySelector("#search");
@@ -27,6 +29,7 @@ const preview = document.querySelector("#recipe-preview");
 const previewTitle = document.querySelector("#preview-title");
 const previewStatus = document.querySelector("#preview-status");
 const previewContent = document.querySelector("#preview-content");
+const scalingTemplate = document.querySelector("#recipe-scaling");
 const editRecipe = document.querySelector("#edit-recipe");
 const deleteRecipe = document.querySelector("#delete-recipe");
 
@@ -37,8 +40,8 @@ let previewRequest;
 async function request(url, options) {
     const response = await fetch(url, options);
     if (!response.ok) {
-        const detail = await response.json().catch(() => null);
-        throw new Error(detail?.detail ?? "Попробуй ещё раз через несколько секунд.");
+        const problem = await response.json().catch(() => null);
+        throw new Error(problem?.errors?.[0]?.message ?? problem?.detail ?? "Попробуй ещё раз через несколько секунд.");
     }
     return response;
 }
@@ -189,20 +192,109 @@ async function loadCatalog() {
     }
 }
 
-function renderPreview(recipe) {
-    const ingredients = element("ul", "");
-    for (const ingredient of recipe.ingredients) {
-        const amount = ingredient.toTaste ? "по вкусу" : `${ingredient.amount} ${units[ingredient.unit]}`;
-        ingredients.append(element("li", `${ingredient.productName} — ${amount}`));
+function ingredientAmount(ingredient) {
+    return ingredient.toTaste ? "по вкусу" : `${quantityFormat.format(ingredient.amount)} ${units[ingredient.unit]}`;
+}
+
+function ingredientList(ingredients) {
+    const list = element("ul", "");
+    for (const ingredient of ingredients) {
+        list.append(element("li", `${ingredient.productName} — ${ingredientAmount(ingredient)}`));
+    }
+    return list;
+}
+
+function cookingSummary({totalMinutes, activeMinutes, servings}) {
+    return `${totalMinutes} мин всего · ${activeMinutes} мин активно · ${quantityFormat.format(servings)} порц.`;
+}
+
+function renderScaling(recipe, signal) {
+    const panel = scalingTemplate.content.firstElementChild.cloneNode(true);
+    const scaleForm = panel.querySelector(".scale-form");
+    const fields = scaleForm.querySelector("fieldset");
+    const servingFields = scaleForm.querySelector("[data-serving-fields]");
+    const ingredientFields = scaleForm.querySelector("[data-ingredient-fields]");
+    const mode = scaleForm.elements.namedItem("mode");
+    const servings = scaleForm.elements.namedItem("servings");
+    const ingredientId = scaleForm.elements.namedItem("ingredientId");
+    const amount = scaleForm.elements.namedItem("amount");
+    const unit = scaleForm.elements.namedItem("unit");
+    const message = panel.querySelector(".scale-status");
+    const result = panel.querySelector(".scale-result");
+    const selectable = new Map();
+
+    servings.value = recipe.servings;
+    recipe.ingredients.forEach((ingredient, index) => {
+        if (ingredient.toTaste) return;
+        selectable.set(ingredient.id, ingredient);
+        const label = `${index + 1}. ${ingredient.productName} · ${ingredientAmount(ingredient)}`;
+        ingredientId.add(new Option(label, ingredient.id));
+    });
+    mode.querySelector('[value="ingredient"]').disabled = selectable.size === 0;
+
+    function syncMode() {
+        const byIngredient = mode.value === "ingredient";
+        servingFields.hidden = servingFields.disabled = byIngredient;
+        ingredientFields.hidden = ingredientFields.disabled = !byIngredient;
     }
 
+    function syncIngredient() {
+        const selected = selectable.get(Number(ingredientId.value));
+        if (!selected) return;
+        const compatible = unitGroups.find(group => group.includes(selected.unit));
+        unit.replaceChildren(...compatible.map(code => new Option(units[code], code)));
+        unit.value = selected.unit;
+        amount.value = "";
+    }
+
+    mode.addEventListener("change", syncMode);
+    ingredientId.addEventListener("change", syncIngredient);
+    scaleForm.addEventListener("input", () => {
+        result.hidden = true;
+        message.textContent = "";
+    });
+    scaleForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const payload = mode.value === "ingredient"
+            ? {ingredientId: Number(ingredientId.value), amount: amount.value, unit: unit.value}
+            : {servings: servings.valueAsNumber};
+
+        fields.disabled = true;
+        result.hidden = true;
+        message.textContent = "Пересчитываем…";
+        try {
+            const response = await request(`${RECIPES_URL}/${recipe.id}/scale`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(payload),
+                signal
+            });
+            const scaled = await response.json();
+            if (signal.aborted) return;
+            result.hidden = false;
+            result.replaceChildren(element("p", cookingSummary(scaled)), ingredientList(scaled.ingredients));
+            message.textContent = "";
+        } catch (error) {
+            if (!signal.aborted) message.textContent = `Не удалось пересчитать рецепт. ${error.message}`;
+        } finally {
+            fields.disabled = false;
+        }
+    });
+
+    syncMode();
+    syncIngredient();
+    return panel;
+}
+
+function renderPreview(recipe, signal) {
     const steps = element("ol", "");
     for (const step of recipe.steps) steps.append(element("li", step));
 
     previewContent.replaceChildren(
         element("p", recipe.description),
-        element("p", `${recipe.totalMinutes} мин всего · ${recipe.activeMinutes} мин активно · ${recipe.servings} порц.`),
-        element("h3", "Ингредиенты"), ingredients,
+        element("p", cookingSummary(recipe)),
+        element("h3", "Ингредиенты"), ingredientList(recipe.ingredients),
+        renderScaling(recipe, signal),
         element("h3", "Приготовление"), steps
     );
     if (recipe.photoUrl) {
@@ -243,7 +335,7 @@ async function openRecipe(summary) {
         const recipe = await fetchJson(`${RECIPES_URL}/${summary.id}`, signal);
         if (signal.aborted) return;
         previewStatus.textContent = "";
-        renderPreview(recipe);
+        renderPreview(recipe, signal);
         editRecipe.href = `/recipe-editor.html?id=${recipe.id}`;
         editRecipe.hidden = false;
         deleteRecipe.onclick = () => removeRecipe(recipe, signal);

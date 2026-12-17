@@ -34,4 +34,9 @@ public class CategoryService {
         Category category = repository.save(new Category(name));
         return CategoryResponse.from(category);
     }
+
+    @Transactional
+    public void delete(int id) {
+        repository.deleteEntryById(id);
+    }
 }

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Справочники · Кулинарная книга</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="/css/recipes.css">
+    <script type="module" src="/js/dictionaries.js"></script>
+</head>
+<body>
+<header class="site-header">
+    <div class="layout header-inner">
+        <a class="brand" href="/recipes.html">Кулинарная книга</a>
+        <nav class="site-nav" aria-label="Разделы книги">
+            <a href="/recipes.html">Рецепты</a>
+            <a href="/">Домашние запасы</a>
+            <a href="/dictionaries.html" aria-current="page">Справочники</a>
+        </nav>
+    </div>
+</header>
+
+<main class="layout editor-layout">
+    <h1>Справочники</h1>
+    <div class="dictionary-grid">
+        <section class="card editor-panel dictionary-panel" data-dictionary="products" aria-labelledby="products-title">
+            <h2 id="products-title">Продукты</h2>
+            <form>
+                <label class="editor-field">Название продукта
+                    <input class="input" name="name" required maxlength="255">
+                </label>
+                <button class="btn btn-primary button primary" type="submit" disabled>Добавить продукт</button>
+            </form>
+            <p class="dictionary-message" role="status">Загружаем список…</p>
+            <button class="btn btn-outline button secondary dictionary-retry" type="button" hidden>Повторить загрузку</button>
+            <p class="muted dictionary-empty" hidden>Продуктов пока нет.</p>
+            <ul class="dictionary-list" aria-labelledby="products-title" hidden></ul>
+        </section>
+
+        <section class="card editor-panel dictionary-panel" data-dictionary="categories" aria-labelledby="categories-title">
+            <h2 id="categories-title">Категории</h2>
+            <form>
+                <label class="editor-field">Название категории
+                    <input class="input" name="name" required maxlength="255">
+                </label>
+                <button class="btn btn-primary button primary" type="submit" disabled>Добавить категорию</button>
+            </form>
+            <p class="dictionary-message" role="status">Загружаем список…</p>
+            <button class="btn btn-outline button secondary dictionary-retry" type="button" hidden>Повторить загрузку</button>
+            <p class="muted dictionary-empty" hidden>Категорий пока нет.</p>
+            <ul class="dictionary-list" aria-labelledby="categories-title" hidden></ul>
+        </section>
+
+        <section class="card editor-panel dictionary-panel" data-dictionary="equipment" aria-labelledby="equipment-title">
+            <h2 id="equipment-title">Посуда и техника</h2>
+            <form>
+                <label class="editor-field">Название посуды или техники
+                    <input class="input" name="name" required maxlength="255">
+                </label>
+                <button class="btn btn-primary button primary" type="submit" disabled>Добавить посуду или технику</button>
+            </form>
+            <p class="dictionary-message" role="status">Загружаем список…</p>
+            <button class="btn btn-outline button secondary dictionary-retry" type="button" hidden>Повторить загрузку</button>
+            <p class="muted dictionary-empty" hidden>Посуды и техники пока нет.</p>
+            <ul class="dictionary-list" aria-labelledby="equipment-title" hidden></ul>
+        </section>
+    </div>
+</main>
+<p id="dictionary-toast" class="dictionary-toast" role="status"></p>
+</body>
+</html>

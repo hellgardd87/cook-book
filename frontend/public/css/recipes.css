@@ -232,6 +232,15 @@ dialog::backdrop { background: #202b23a8; }
 #preview-content li { margin: .25rem 0; }
 #preview-content p { line-height: 1.5; }
 
+.scale-panel { margin-top: 1.25rem; border-top: 1px solid var(--line); }
+.scale-fields { display: grid; gap: .75rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.scale-fields > button { justify-self: start; }
+.scale-quantity { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .65rem; }
+.scale-status, .scale-result { margin-block: .75rem; }
+.scale-status:empty { display: none; }
+.scale-result { padding: .75rem; border: 1px solid var(--line); border-radius: .6rem; }
+.scale-result p { margin: 0 0 .4rem; }
+
 .editor-layout { max-width: 77rem; padding-bottom: 3rem; }
 .editor-grid {
     display: grid;
@@ -247,6 +256,33 @@ dialog::backdrop { background: #202b23a8; }
 .editor-panel { padding: 1.05rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--paper); }
 .editor-panel h2 { margin: 0; font-size: 1.2rem; font-weight: 700; }
 .editor-panel p { margin: 0; }
+.dictionary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; align-items: start; }
+.dictionary-panel form { display: grid; gap: .65rem; }
+.dictionary-panel button, .add-product { justify-self: start; }
+.dictionary-message { overflow-wrap: anywhere; }
+.dictionary-message:empty { display: none; }
+.dictionary-list { list-style: none; margin: 0; padding: 0; }
+.dictionary-list li { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding: .6rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.dictionary-list span { min-width: 0; }
+.dictionary-remove { flex: none; color: #f0a797; }
+.dictionary-toast {
+    position: fixed;
+    z-index: 10;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    margin: 0;
+    padding: .75rem 1rem;
+    transform: translateX(-50%);
+    border-radius: .6rem;
+    background: var(--green);
+    color: var(--green-dark);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}
+.dictionary-toast:empty { opacity: 0; }
 .editor-field { display: grid; align-content: start; gap: .35rem; min-width: 0; font-size: .9rem; }
 .editor-field :is(input, select, textarea), .editor-panel .file-input, .step-row textarea { width: 100%; }
 .editor-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; }
@@ -261,6 +297,7 @@ dialog::backdrop { background: #202b23a8; }
     border: 1px solid var(--line);
     border-radius: .6rem;
 }
+.ingredient-product { display: grid; gap: .25rem; min-width: 0; }
 .ingredient-row .remove-row { grid-column: 3; justify-self: end; }
 .step-rows { margin: 0; padding-left: 1.5rem; list-style: decimal; }
 .step-row .remove-row { display: flex; margin-left: auto; }

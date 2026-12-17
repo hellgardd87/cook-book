@@ -1,3 +1,5 @@
+import {request} from "./api.js";
+
 const RECIPES_URL = "/api/v1/recipes";
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ["image/jpeg", "image/png"];
@@ -31,15 +33,6 @@ let savedPhotoUrl;
 let previewUrl;
 let activeDictionary;
 
-async function request(url, options) {
-    const response = await fetch(url, options);
-    if (!response.ok) {
-        const problem = await response.json().catch(() => null);
-        throw new Error(problem?.errors?.[0]?.message ?? problem?.detail ?? "Попробуй ещё раз.");
-    }
-    return response;
-}
-
 function renderOptions(container, options, name, selected) {
     if (!options.length) {
         const empty = document.createElement("p");
@@ -62,6 +55,22 @@ function dictionaryOption(option, name, checked) {
     input.checked = checked;
     label.append(input, option.name);
     return label;
+}
+
+function selectNewOption(entry, container, field) {
+    const option = dictionaryOption(entry, field, true);
+    if (!container.querySelector("input")) container.replaceChildren();
+    container.append(option);
+    return option.querySelector("input");
+}
+
+function selectNewProduct(entry, target) {
+    products.push(entry);
+    for (const select of ingredientRows.querySelectorAll('[name="productId"]')) {
+        select.add(new Option(entry.name, entry.id));
+    }
+    target.value = entry.id;
+    return target;
 }
 
 function openDictionary(dictionary) {
@@ -92,6 +101,9 @@ function addIngredient(ingredient) {
     }
     toTaste.addEventListener("change", syncQuantity);
     syncQuantity();
+    row.querySelector(".add-product").addEventListener("click", () => openDictionary({
+        title: "Новый продукт", url: "/api/v1/products", selectEntry: entry => selectNewProduct(entry, product)
+    }));
     addRow(ingredientRows, row);
     return product;
 }
@@ -138,7 +150,6 @@ async function loadEditor() {
             recipeId ? request(`${RECIPES_URL}/${recipeId}`).then(response => response.json()) : null
         ]);
         products = productList;
-        document.querySelector("#products-empty").hidden = products.length > 0;
         if (recipe) {
             title.textContent = "Редактировать рецепт";
             for (const name of ["title", "description", "servings", "activeMinutes", "totalMinutes", "freezingNote"]) {
@@ -200,7 +211,7 @@ dictionaryForm.addEventListener("submit", async event => {
         return;
     }
 
-    const {url, container, field} = activeDictionary;
+    const {url, selectEntry} = activeDictionary;
     for (const control of dictionaryForm.elements) control.disabled = true;
     dictionaryStatus.textContent = "Добавляем…";
     try {
@@ -209,11 +220,9 @@ dictionaryForm.addEventListener("submit", async event => {
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify({name})
         });
-        const option = dictionaryOption(await response.json(), field, true);
-        if (!container.querySelector("input")) container.replaceChildren();
-        container.append(option);
+        const selected = selectEntry(await response.json());
         dictionaryDialog.close();
-        option.querySelector("input").focus();
+        selected.focus();
     } catch (error) {
         dictionaryStatus.textContent = `Не удалось добавить запись. ${error.message}`;
     } finally {
@@ -222,10 +231,12 @@ dictionaryForm.addEventListener("submit", async event => {
 });
 
 document.querySelector("#add-category").addEventListener("click", () => openDictionary({
-    title: "Новая категория", url: "/api/v1/categories", container: categoryOptions, field: "categoryIds"
+    title: "Новая категория", url: "/api/v1/categories",
+    selectEntry: entry => selectNewOption(entry, categoryOptions, "categoryIds")
 }));
 document.querySelector("#add-equipment").addEventListener("click", () => openDictionary({
-    title: "Новая посуда или техника", url: "/api/v1/equipment", container: equipmentOptions, field: "equipmentIds"
+    title: "Новая посуда или техника", url: "/api/v1/equipment",
+    selectEntry: entry => selectNewOption(entry, equipmentOptions, "equipmentIds")
 }));
 cancelDictionaryEntry.addEventListener("click", () => dictionaryDialog.close());
 dictionaryDialog.addEventListener("cancel", event => {
