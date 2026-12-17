@@ -79,7 +79,8 @@ class RecipePhotoApiTests {
 
     @Test
     void rejectsInvalidImageAndUnknownRecipe() throws Exception {
-        upload(photoUrl, new byte[]{1, 2, 3}).andExpect(status().is(422))
+        upload(photoUrl, new byte[]{1, 2, 3}).andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.errors[0].field").value("photo"));
         mvc.perform(get(photoUrl)).andExpect(status().isNotFound());
 

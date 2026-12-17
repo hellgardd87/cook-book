@@ -19,6 +19,7 @@ import ru.kultishov.cookbook.category.exception.CategoryAlreadyExistsException;
 import ru.kultishov.cookbook.equipment.exception.EquipmentAlreadyExistsException;
 import ru.kultishov.cookbook.product.exception.ProductAlreadyExistsException;
 import ru.kultishov.cookbook.product.exception.ProductNotFoundException;
+import ru.kultishov.cookbook.recipe.exception.InvalidRecipePhotoException;
 import ru.kultishov.cookbook.recipe.exception.RecipeNotFoundException;
 import ru.kultishov.cookbook.recipe.exception.RecipeValidationException;
 
@@ -43,7 +44,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(RecipeValidationException.class)
     public ProblemDetail handleRecipeValidation(RecipeValidationException exception) {
-        return validationError(List.of(new FieldViolation(exception.getField(), exception.getMessage())));
+        return validationError(HttpStatus.BAD_REQUEST,
+                List.of(new FieldViolation(exception.getField(), exception.getMessage())));
+    }
+
+    @ExceptionHandler(InvalidRecipePhotoException.class)
+    public ProblemDetail handleInvalidRecipePhoto(InvalidRecipePhotoException exception) {
+        return validationError(HttpStatus.CONFLICT,
+                List.of(new FieldViolation(exception.getField(), exception.getMessage())));
     }
 
     @ExceptionHandler({
@@ -65,7 +73,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                 .stream()
                 .map(error -> new FieldViolation(error.getField(), error.getDefaultMessage()))
                 .toList();
-        return handleExceptionInternal(exception, validationError(errors), headers, status, request);
+        return handleExceptionInternal(exception, validationError(status, errors), headers, status, request);
     }
 
     @Override
@@ -81,7 +89,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                     return new FieldViolation(field, error.getDefaultMessage());
                 }))
                 .toList();
-        return handleExceptionInternal(exception, validationError(errors), headers, status, request);
+        return handleExceptionInternal(exception, validationError(status, errors), headers, status, request);
     }
 
     @Override
@@ -99,9 +107,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Что-то пошло не так");
     }
 
-    private static ProblemDetail validationError(List<FieldViolation> errors) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
-                "Проверьте поля запроса.");
+    private static ProblemDetail validationError(HttpStatusCode status, List<FieldViolation> errors) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Проверьте поля запроса.");
         problem.setProperty("code", "VALIDATION_ERROR");
         problem.setProperty("errors", errors);
         return problem;

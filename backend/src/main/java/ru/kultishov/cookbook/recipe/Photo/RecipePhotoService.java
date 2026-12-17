@@ -5,8 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import ru.kultishov.cookbook.recipe.RecipeRepository;
+import ru.kultishov.cookbook.recipe.exception.InvalidRecipePhotoException;
 import ru.kultishov.cookbook.recipe.exception.RecipeNotFoundException;
-import ru.kultishov.cookbook.recipe.exception.RecipeValidationException;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -37,7 +37,7 @@ public class RecipePhotoService {
     @Transactional
     public void replace(Integer recipeId, MultipartFile photo) {
         if (photo.isEmpty() || photo.getSize() > MAX_BYTES) {
-            throw invalidPhoto("Выберите изображение размером до 5 МБ");
+            throw new InvalidRecipePhotoException("Выберите изображение размером до 5 МБ");
         }
 
         try {
@@ -46,7 +46,7 @@ public class RecipePhotoService {
             recipeRepository.findByIdForUpdate(recipeId).orElseThrow(() -> new RecipeNotFoundException(recipeId));
             photoRepository.upsert(recipeId, contentType, data);
         } catch (IOException exception) {
-            throw invalidPhoto("Не удалось прочитать изображение");
+            throw new InvalidRecipePhotoException("Не удалось прочитать изображение");
         }
     }
 
@@ -54,18 +54,19 @@ public class RecipePhotoService {
         try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(data))) {
             var readers = ImageIO.getImageReaders(input);
             if (!readers.hasNext()) {
-                throw invalidPhoto("Выберите изображение в формате JPEG или PNG");
+                throw new InvalidRecipePhotoException("Выберите изображение в формате JPEG или PNG");
             }
             ImageReader reader = readers.next();
             try {
                 String contentType = switch (reader.getFormatName().toLowerCase(Locale.ROOT)) {
                     case "jpeg" -> MediaType.IMAGE_JPEG_VALUE;
                     case "png" -> MediaType.IMAGE_PNG_VALUE;
-                    default -> throw invalidPhoto("Выберите изображение в формате JPEG или PNG");
+                    default -> throw new InvalidRecipePhotoException("Выберите изображение в формате JPEG или PNG");
                 };
                 reader.setInput(input, true, true);
                 if (reader.getWidth(0) > MAX_SIDE || reader.getHeight(0) > MAX_SIDE) {
-                    throw invalidPhoto("Размер изображения должен быть не больше 4096 × 4096 пикселей");
+                    throw new InvalidRecipePhotoException(
+                            "Размер изображения должен быть не больше 4096 × 4096 пикселей");
                 }
                 reader.read(0).flush();
                 return contentType;
@@ -73,9 +74,5 @@ public class RecipePhotoService {
                 reader.dispose();
             }
         }
-    }
-
-    private RecipeValidationException invalidPhoto(String message) {
-        return new RecipeValidationException("photo", message);
     }
 }
