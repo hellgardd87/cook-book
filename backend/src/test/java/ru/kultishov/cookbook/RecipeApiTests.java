@@ -155,12 +155,37 @@ class RecipeApiTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"products", "categories", "equipment"})
-    void refusesToDeleteDictionaryEntriesUsedInRecipes(String dictionary) throws Exception {
-        int id = Map.of("products", chicken, "categories", soup, "equipment", pan).get(dictionary);
+    @ValueSource(strings = {"categories", "equipment"})
+    void deletingDictionaryEntryRemovesOnlyItsLinksFromAllRecipes(String dictionary) throws Exception {
+        int removed = dictionary.equals("categories") ? soup : pan;
+        int kept = dictionary.equals("categories") ? dinner : oven;
+        var first = create(request("Soup", 25, false, Set.of(soup, dinner), Set.of(pan, oven)))
+                .andExpect(status().isCreated()).andReturn().getResponse();
+        var second = create(request("Broth", 30, false, Set.of(soup), Set.of(pan)))
+                .andExpect(status().isCreated()).andReturn().getResponse();
+        int firstId = JSON.readTree(first.getContentAsString()).get("id").asInt();
+        int secondId = JSON.readTree(second.getContentAsString()).get("id").asInt();
+
+        mvc.perform(delete("/api/v1/" + dictionary + "/{id}", removed)).andExpect(status().isNoContent());
+        entityManager.clear();
+
+        mvc.perform(get("/api/v1/" + dictionary))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == %d)]", removed).isEmpty());
+        mvc.perform(get(URL + "/{id}", firstId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$." + dictionary + ".length()").value(1))
+                .andExpect(jsonPath("$." + dictionary + "[0].id").value(kept));
+        mvc.perform(get(URL + "/{id}", secondId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$." + dictionary).isEmpty());
+    }
+
+    @Test
+    void refusesToDeleteProductUsedInRecipes() throws Exception {
         create(request("Soup", 25, false, Set.of(soup), Set.of(pan))).andExpect(status().isCreated());
 
-        mvc.perform(delete("/api/v1/" + dictionary + "/{id}", id))
+        mvc.perform(delete("/api/v1/products/{id}", chicken))
                 .andExpect(status().isConflict())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail").value(containsString("используется в рецептах")));
