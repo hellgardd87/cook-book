@@ -1,4 +1,5 @@
 import {request} from "./api.js";
+import {servingsControl} from "./servings.js";
 
 const RECIPES_URL = "/api/v1/recipes";
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -261,6 +262,7 @@ async function loadEditor() {
             savedPhotoUrl = recipe.photoUrl;
         }
         renderPhoto();
+        servingsControl(form.elements.namedItem("servings"));
         freezingNote.hidden = !freezable.checked;
         renderOptions(categoryOptions, categories, "categoryIds",
             new Set(recipe?.categories.map(category => category.id)));

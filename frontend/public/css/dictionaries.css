@@ -1,25 +1,14 @@
 .dictionaries-body {
-    display: flex;
-    flex-direction: column;
     height: 100dvh;
-    min-height: 24rem;
+    min-height: 30rem;
 }
-
-.dictionaries-body .header-inner { min-height: 3.25rem; }
 
 .dictionaries-page {
     display: flex;
     flex: 1;
     flex-direction: column;
-    width: min(89%, 88rem);
     min-height: 0;
     padding-bottom: .85rem;
-}
-
-.dictionaries-page h1 {
-    margin: .85rem 0 .75rem;
-    font-size: clamp(1.85rem, 3vw, 2.6rem);
-    line-height: 1.12;
 }
 
 .dictionary-grid {
@@ -168,11 +157,7 @@
 }
 
 @media (max-width: 48rem) {
-    .dictionaries-body { min-height: 29rem; }
-    .dictionaries-body .header-inner { gap: .15rem .8rem; padding-block: .45rem; }
-    .dictionaries-body .site-nav { gap: .15rem .85rem; font-size: .85rem; }
-    .dictionaries-body .site-nav a { padding-block: .3rem; }
-    .dictionaries-page { width: calc(100% - 1.5rem); }
+    .dictionaries-body { min-height: 44rem; }
     .dictionary-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
     .dictionary-nav { padding: .4rem; }
     .dictionary-nav-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }

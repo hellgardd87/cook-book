@@ -1,4 +1,3 @@
-.recipe-editor-body .header-inner { min-height: 3rem; }
 .editor-layout { padding-block: .4rem .9rem; }
 .editor-layout > .text-button { font-size: .9rem; }
 .editor-heading {
@@ -128,8 +127,6 @@
 
 @media (max-width: 52rem) {
     .editor-grid { grid-template-columns: minmax(0, 1fr); }
-    .recipe-editor-body .header-inner { gap: .25rem .8rem; }
-    .recipe-editor-body .site-nav { gap: .15rem .8rem; font-size: .85rem; }
 }
 
 @media (max-width: 34rem) {

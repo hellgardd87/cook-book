@@ -15,19 +15,26 @@
 <header class="site-header">
     <div class="layout header-inner">
         <a class="brand with-icon" href="/">
-            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#chef-hat"></use></svg>
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#chef-hat"></use></svg>
             Кулинарная книга
         </a>
         <nav class="site-nav" aria-label="Разделы книги">
             <a class="with-icon" href="/">
-                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#book-open"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#book-open"></use></svg>
                 Рецепты
             </a>
+            <a class="with-icon" href="/plan.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#cooking-pot"></use></svg>
+                План готовки
+            </a>
             <a class="with-icon" href="/stock.html">
-                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#shopping-basket"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#shopping-basket"></use></svg>
                 Домашние запасы
             </a>
-            <a href="/dictionaries.html">Справочники</a>
+            <a class="with-icon" href="/dictionaries.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#library"></use></svg>
+                Справочники
+            </a>
         </nav>
     </div>
 </header>
@@ -59,9 +66,9 @@
                         <textarea name="description" rows="2" required></textarea>
                     </label>
                     <div class="editor-times">
-                        <label class="editor-field">Порции
-                            <input name="servings" type="number" min="1" max="2147483647" step="1" value="2" required>
-                        </label>
+                        <div class="editor-field">Порции
+                            <input name="servings" type="number" min="1" max="2147483647" step="1" value="2" readonly>
+                        </div>
                         <label class="editor-field">Активное время, мин
                             <input name="activeMinutes" type="number" min="0" max="2147483647" step="1" value="0" required>
                         </label>
@@ -102,7 +109,7 @@
                     <h2 id="photo-title">Фото блюда</h2>
                     <div id="photo-drop-zone" class="editor-photo">
                         <div id="photo-placeholder" class="photo-placeholder">
-                            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#image"></use></svg>
+                            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#image"></use></svg>
                             <p>Перетащите фото сюда</p>
                             <button class="button secondary" type="button" data-pick-photo aria-describedby="photo-hint">Выбрать файл</button>
                         </div>
@@ -121,7 +128,7 @@
                     <h2 id="recipe-categories-title">Категории</h2>
                     <label class="editor-search">
                         <span class="visually-hidden">Найти категорию</span>
-                        <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#search"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#search"></use></svg>
                         <input id="category-search" type="search" placeholder="Найти категорию">
                     </label>
                     <div id="editor-categories" class="filter-options"></div>
@@ -133,7 +140,7 @@
                     <h2 id="recipe-equipment-title">Посуда и техника</h2>
                     <label class="editor-search">
                         <span class="visually-hidden">Найти посуду или технику</span>
-                        <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#search"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#search"></use></svg>
                         <input id="equipment-search" type="search" placeholder="Найти посуду или технику">
                     </label>
                     <div id="editor-equipment" class="filter-options"></div>
@@ -145,6 +152,8 @@
 
     </form>
 </main>
+<script type="module" src="/js/brand.js"></script>
+<script type="module" src="/js/footer.js"></script>
 
 <dialog id="dictionary-dialog" class="modal" aria-labelledby="dictionary-title">
     <form id="dictionary-form" class="modal-box preview-inner editor-panel">
@@ -187,7 +196,7 @@
             <span class="ingredient-field-label">По вкусу</span>
         </label>
         <button class="remove-row" type="button" aria-label="Удалить ингредиент">
-            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#x"></use></svg>
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#x"></use></svg>
         </button>
     </div>
 </template>
@@ -197,7 +206,7 @@
         <div class="step-fields">
             <textarea rows="1" required aria-label="Текст шага" placeholder="Опишите шаг"></textarea>
             <button class="remove-row" type="button" aria-label="Удалить шаг">
-                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#x"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#x"></use></svg>
             </button>
         </div>
     </li>
