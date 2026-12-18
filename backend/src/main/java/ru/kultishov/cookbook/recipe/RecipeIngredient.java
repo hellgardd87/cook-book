@@ -21,7 +21,7 @@ public class RecipeIngredient {
     @JoinColumn(name = "product_id")
     private Product product;
 
-    @Column(columnDefinition = "numeric")
+    @Column(name = "amount")
     private BigDecimal amount;
 
     @Enumerated(EnumType.STRING)

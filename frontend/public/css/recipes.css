@@ -226,6 +226,7 @@ select { appearance: auto; }
 .open-recipe { text-decoration: none; }
 .open-recipe::after { position: absolute; z-index: 1; inset: 0; content: ""; border-radius: .9rem; }
 .open-recipe:focus-visible { outline: none; }
+.plan-link { position: relative; z-index: 2; margin-top: .75rem; text-align: center; text-decoration: none; }
 .recipe-description {
     display: -webkit-box;
     -webkit-box-orient: vertical;

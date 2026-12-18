@@ -150,7 +150,9 @@ function recipeCard(recipe) {
     }
     card.querySelector(".recipe-description").textContent = recipe.description;
     card.querySelector(".freezing-label").hidden = !recipe.freezable;
-    card.querySelector(".recipe-card-content").append(recipeFacts(recipe, true));
+    const planLink = card.querySelector(".plan-link");
+    planLink.href = `/plan.html?recipeId=${recipe.id}`;
+    planLink.before(recipeFacts(recipe, true));
 
     const open = card.querySelector(".open-recipe");
     const recipeUrl = new URL("/recipe.html", window.location.origin);

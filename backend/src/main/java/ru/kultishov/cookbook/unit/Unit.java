@@ -29,6 +29,15 @@ public enum Unit {
         return this.dimension == other.dimension;
     }
 
+    public Unit displayUnit(BigDecimal amount) {
+        boolean atLeastThousand = amount.multiply(factor).compareTo(BigDecimal.valueOf(1000)) >= 0;
+        return switch (dimension) {
+            case MASS -> atLeastThousand ? KG : G;
+            case VOLUME -> atLeastThousand ? L : ML;
+            case COUNT -> PCS;
+        };
+    }
+
     public BigDecimal convertTo(BigDecimal amount, Unit target) {
         if (!isCompatibleWith(target)) {
             throw new IllegalArgumentException("Несовместимые единицы измерения");
