@@ -1,0 +1,13 @@
+cook-book-app.ru {
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		@updated_assets path / /*.html /css/* /js/* /icons/*
+		header @updated_assets Cache-Control "no-cache"
+		root * /srv
+		rewrite /recipes.html /index.html
+		file_server
+	}
+}
