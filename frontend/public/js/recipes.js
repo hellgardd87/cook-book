@@ -140,6 +140,7 @@ function recipeCard(recipe) {
     card.querySelector(".active-time").textContent = `${recipe.activeMinutes} мин`;
     card.querySelector(".servings").textContent = recipe.servings;
     const open = card.querySelector(".open-recipe");
+    card.querySelector(".plan-link").href = `/plan.html?recipeId=${recipe.id}`;
     open.setAttribute("aria-label", `Открыть рецепт ${recipe.title}`);
     open.addEventListener("click", () => openRecipe(recipe));
     return card;

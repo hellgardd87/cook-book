@@ -31,6 +31,14 @@ public class ScalingService {
                 recipe.totalMinutes(), ingredients);
     }
 
+    public BigDecimal calculateServings(Integer recipeId, ScalingRequest request) {
+        RecipeResponse recipe = recipeService.findById(recipeId);
+        Ratio ratio = calculateRatio(recipe, request);
+        // План повторно использует порции при расчёте покупок, поэтому сохраняем запас точности.
+        return BigDecimal.valueOf(recipe.servings()).multiply(ratio.target())
+                .divide(ratio.original(), MathContext.DECIMAL128);
+    }
+
     private Ratio calculateRatio(RecipeResponse recipe, ScalingRequest request) {
         if (request.servings() != null) {
             return new Ratio(BigDecimal.valueOf(request.servings()), BigDecimal.valueOf(recipe.servings()));
@@ -56,19 +64,9 @@ public class ScalingService {
         }
         BigDecimal amount = ratio.apply(ingredient.amount());
         Unit unit = ingredient.id().equals(request.ingredientId())
-                ? request.unit() : displayUnit(amount, ingredient.unit());
+                ? request.unit() : ingredient.unit().displayUnit(amount);
         return new Ingredient(ingredient.id(), ingredient.productId(), ingredient.productName(),
                 ingredient.unit().convertTo(amount, unit), unit, false);
-    }
-
-    private Unit displayUnit(BigDecimal amount, Unit unit) {
-        BigDecimal baseAmount = amount.multiply(unit.getFactor());
-        boolean atLeastThousand = baseAmount.compareTo(BigDecimal.valueOf(1000)) >= 0;
-        return switch (unit.getDimension()) {
-            case MASS -> atLeastThousand ? Unit.KG : Unit.G;
-            case VOLUME -> atLeastThousand ? Unit.L : Unit.ML;
-            case COUNT -> Unit.PCS;
-        };
     }
 
     private record Ratio(BigDecimal target, BigDecimal original) {
