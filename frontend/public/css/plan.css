@@ -1,0 +1,63 @@
+.plan-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 1.25rem;
+    padding-bottom: 3rem;
+}
+.panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: .9rem;
+    padding: 1.25rem;
+}
+.bar, .dish, .actions, #choices, #choices label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .8rem;
+}
+.bar, .dish { justify-content: space-between; }
+h2, h3, p, ul { margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 1.3rem; font-weight: 700; }
+h3 { font-weight: 650; margin-bottom: .45rem; }
+.badge { margin-left: .25rem; background: var(--sage); color: var(--green); border: none; }
+ul { list-style: none; padding: 0; }
+.dish { padding-block: 1rem; border-top: 1px solid var(--line); }
+.dish:last-child { padding-bottom: 0; }
+.dish strong { display: block; overflow-wrap: anywhere; }
+.dish p, .muted, th { color: var(--muted); }
+.actions button { padding: .3rem 0; color: var(--green); background: none; border: none; }
+.actions button:last-child, #error { color: #ffb5a7; }
+.actions button:hover { text-decoration: underline; }
+#taste, #staples { padding-top: 1rem; border-top: 1px solid var(--line); }
+#choices { margin-top: .8rem; }
+#choices label { cursor: pointer; flex-wrap: nowrap; overflow-wrap: anywhere; min-width: 0; }
+table { table-layout: fixed; width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.table th, .table td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right;
+    padding: .85rem .25rem;
+    border-bottom: 1px solid var(--line);
+}
+.table th:first-child, .table td:first-child { text-align: left; width: 31%; }
+td:last-child { font-weight: 700; color: var(--green); }
+#status:not(:empty) { margin-bottom: 1rem; color: var(--green); }
+#editor .editor-panel { width: min(100%, 28rem); padding: 1.5rem; }
+#editor input, #editor select, #manual-copy { width: 100%; min-width: 0; }
+.plan-quantity { display: flex; gap: .7rem; }
+.plan-quantity label:first-child { flex: 1; min-width: 0; }
+@media (max-width: 920px) {
+    .plan-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+    .layout { width: calc(100% - 1.5rem); }
+    .panel { padding: .9rem; }
+    .table { font-size: .8rem; }
+    .table th, .table td { padding: .7rem .1rem; }
+    .site-nav { font-size: .85rem; gap: .7rem; }
+}

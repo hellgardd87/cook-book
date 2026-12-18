@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>План готовки · Кулинарная книга</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="/css/recipes.css">
+    <link rel="stylesheet" href="/css/plan.css">
+    <script defer src="/js/plan.js"></script>
+</head>
+<body>
+<header class="site-header">
+    <div class="layout header-inner">
+        <a class="brand" href="/recipes.html">Кулинарная книга</a>
+        <nav class="site-nav" aria-label="Разделы книги">
+            <a href="/recipes.html">Рецепты</a>
+            <a href="/plan.html" aria-current="page">План готовки</a>
+            <a href="/">Домашние запасы</a>
+        </nav>
+        <a class="btn btn-primary button primary" href="/recipe-editor.html">Добавить рецепт</a>
+    </div>
+</header>
+<main class="layout">
+    <h1>План готовки</h1>
+    <p id="status" role="status">Загружаем план…</p>
+    <div class="plan-grid" hidden>
+        <section class="card panel">
+            <h2>Блюда <span id="dish-count" class="badge"></span></h2>
+            <ul id="dishes"></ul>
+            <p id="empty" class="muted">Выбери рецепт в каталоге и нажми «В план готовки».</p>
+            <a class="btn button primary" href="/recipes.html">+ Добавить блюдо</a>
+        </section>
+        <section class="card panel">
+            <div class="bar">
+                <h2>Список покупок</h2>
+                <button id="copy" class="btn button secondary" disabled>Скопировать</button>
+            </div>
+            <p id="summary" class="muted"></p>
+            <table class="table" hidden>
+                <thead><tr><th>Продукт</th><th>Нужно</th><th>Дома</th><th>Купить</th></tr></thead>
+                <tbody id="products"></tbody>
+            </table>
+            <div id="taste" hidden>
+                <h3>По вкусу</h3>
+                <p></p>
+            </div>
+            <div id="staples" hidden>
+                <h3>Всегда есть дома</h3>
+                <p class="muted">Отметь продукты, которые нужно учесть в этой покупке. Запасы не изменятся.</p>
+                <div id="choices"></div>
+            </div>
+            <textarea id="manual-copy" aria-label="Список для копирования" rows="5" readonly hidden></textarea>
+        </section>
+    </div>
+</main>
+<dialog id="editor" class="modal" aria-labelledby="dish-title">
+    <form class="modal-box preview-inner editor-panel">
+        <h2 id="dish-title"></h2>
+        <p class="muted" id="original"></p>
+        <label class="editor-field">Рассчитать по
+            <select class="select" id="mode"></select>
+        </label>
+        <div class="plan-quantity">
+            <label class="editor-field"><span id="amount-label">Порции</span>
+                <input class="input" id="amount" type="number" required>
+            </label>
+            <label class="editor-field" id="unit-field">Единица
+                <select id="unit" class="select"></select>
+            </label>
+        </div>
+        <p id="error" role="alert"></p>
+        <div class="bar">
+            <button class="btn button secondary" type="button" id="cancel">Отмена</button>
+            <button class="btn button primary" type="submit" id="save">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+</body>
+</html>
