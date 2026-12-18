@@ -15,25 +15,34 @@
 <header class="site-header">
     <div class="layout header-inner">
         <a class="brand with-icon" href="/">
-            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#chef-hat"></use></svg>
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#chef-hat"></use></svg>
             Кулинарная книга
         </a>
         <nav class="site-nav" aria-label="Разделы книги">
             <a class="with-icon" href="/">
-                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#book-open"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#book-open"></use></svg>
                 Рецепты
             </a>
+            <a class="with-icon" href="/plan.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#cooking-pot"></use></svg>
+                План готовки
+            </a>
             <a class="with-icon" href="/stock.html">
-                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#shopping-basket"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#shopping-basket"></use></svg>
                 Домашние запасы
             </a>
-            <a href="/dictionaries.html" aria-current="page">Справочники</a>
+            <a class="with-icon" href="/dictionaries.html" aria-current="page">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#library"></use></svg>
+                Справочники
+            </a>
         </nav>
     </div>
 </header>
 
 <main class="layout dictionaries-page">
-    <h1>Справочники</h1>
+    <div class="page-heading">
+        <h1>Справочники</h1>
+    </div>
     <div class="dictionary-grid">
         <nav class="dictionary-nav" aria-label="Виды справочников">
             <ul class="dictionary-nav-list">
@@ -53,14 +62,14 @@
             <div class="dictionary-heading">
                 <h2 id="dictionary-title">Продукты</h2>
                 <button id="dictionary-add" class="button primary with-icon" type="button" disabled>
-                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#plus"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#plus"></use></svg>
                     Добавить
                 </button>
             </div>
             <div class="dictionary-filters">
                 <label class="dictionary-search">
                     <span id="dictionary-search-label" class="visually-hidden">Поиск продуктов</span>
-                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#search"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#search"></use></svg>
                     <input id="dictionary-search" type="search" placeholder="Поиск продуктов" disabled>
                 </label>
                 <label>
@@ -79,6 +88,8 @@
         </section>
     </div>
 </main>
+<script type="module" src="/js/brand.js"></script>
+<script type="module" src="/js/footer.js"></script>
 
 <dialog id="dictionary-dialog" class="dictionary-dialog" aria-labelledby="dictionary-dialog-title">
     <form id="dictionary-form">

@@ -1,9 +1,4 @@
-.stock-page-body {
-    min-height: 100dvh;
-}
-.stock-page-body .header-inner { min-height: 3.25rem; }
-.stock-page { padding-block: .9rem 1.5rem; }
-.stock-page h1 { margin: 0 0 .45rem; font-size: clamp(1.95rem, 3.5vw, 2.85rem); line-height: 1.12; }
+.stock-page { padding-bottom: 1.5rem; }
 .stock-intro { margin: 0 0 1.05rem; color: var(--muted); }
 
 .stock-panels {
@@ -109,8 +104,6 @@
 .stock-dialog .stock-actions { justify-content: flex-end; }
 
 @media (max-width: 48rem) {
-    .stock-page-body .header-inner { gap: .15rem .8rem; padding-block: .4rem; }
-    .stock-page-body .site-nav { gap: .15rem .8rem; font-size: .85rem; }
     .stock-panels { grid-template-columns: minmax(0, 1fr); }
     .stock-products { max-height: clamp(10rem, 32dvh, 17rem); }
 }

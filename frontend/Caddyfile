@@ -4,7 +4,7 @@
 	}
 
 	handle {
-		@updated_assets path / /index.html /stock.html /recipes.html /recipe.html /recipe-editor.html /dictionaries.html /css/recipes.css /css/stock.css /css/recipe-editor.css /css/dictionaries.css /js/stock.js /js/api.js /js/recipes.js /js/recipe.js
+		@updated_assets path / /*.html /css/* /js/* /icons/*
 		header @updated_assets Cache-Control "no-cache"
 		root * /srv
 		rewrite /recipes.html /index.html

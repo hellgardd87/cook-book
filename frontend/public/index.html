@@ -8,35 +8,41 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="/css/icons.css">
     <link rel="stylesheet" href="/css/recipes.css?v=3">
-    <script type="module" src="/js/recipes.js?v=3"></script>
+    <script type="module" src="/js/recipes.js?v=4"></script>
 </head>
 <body class="catalog-page-body">
 <header class="site-header">
     <div class="layout header-inner">
         <a class="brand with-icon" href="/">
-            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#chef-hat"></use></svg>
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#chef-hat"></use></svg>
             Кулинарная книга
         </a>
         <nav class="site-nav" aria-label="Разделы книги">
             <a class="with-icon" href="/" aria-current="page">
-                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#book-open"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#book-open"></use></svg>
                 Рецепты
             </a>
-            <a href="/plan.html">План готовки</a>
+            <a class="with-icon" href="/plan.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#cooking-pot"></use></svg>
+                План готовки
+            </a>
             <a class="with-icon" href="/stock.html">
-                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#shopping-basket"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#shopping-basket"></use></svg>
                 Домашние запасы
             </a>
-            <a href="/dictionaries.html">Справочники</a>
+            <a class="with-icon" href="/dictionaries.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#library"></use></svg>
+                Справочники
+            </a>
         </nav>
     </div>
 </header>
 
 <main class="layout">
-    <div class="catalog-heading">
+    <div class="page-heading">
         <h1>Каталог рецептов</h1>
         <a class="button primary with-icon" href="/recipe-editor.html">
-            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#plus"></use></svg>
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#plus"></use></svg>
             Добавить рецепт
         </a>
     </div>
@@ -91,7 +97,7 @@
                 <div class="search-box">
                     <input id="search" form="catalog-filters" name="q" type="search" aria-label="Поиск по названию" placeholder="Поиск по названию">
                     <button class="catalog-search-button" form="catalog-filters" type="submit" aria-label="Найти рецепты">
-                        <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#search"></use></svg>
+                        <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#search"></use></svg>
                     </button>
                 </div>
                 <select id="catalog-sort" form="catalog-filters" name="sort" aria-label="Сортировка">
@@ -120,6 +126,8 @@
 
     <noscript><p class="message">Включи JavaScript, чтобы загрузить рецепты.</p></noscript>
 </main>
+<script type="module" src="/js/brand.js"></script>
+<script type="module" src="/js/footer.js"></script>
 
 <template id="recipe-template">
     <article class="card recipe-card">
@@ -127,14 +135,13 @@
             <span class="muted recipe-photo-placeholder">Фото пока нет</span>
             <img class="recipe-photo" alt="" loading="lazy" decoding="async" hidden>
             <span class="badge freezing-label with-icon" hidden>
-                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#snowflake"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#snowflake"></use></svg>
                 Можно заморозить
             </span>
         </div>
         <div class="recipe-card-content">
             <h2 class="recipe-title"><a class="open-recipe"></a></h2>
             <p class="recipe-description"></p>
-            <a class="button secondary plan-link" href="/plan.html">В план готовки</a>
         </div>
     </article>
 </template>

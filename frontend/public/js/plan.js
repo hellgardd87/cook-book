@@ -1,10 +1,12 @@
-"use strict";
+import {servingsControl} from "./servings.js";
 
 const $ = selector => document.querySelector(selector);
 const api = "/api/v1/plan";
 const editor = $("#editor");
 const mode = $("#mode");
 const amount = $("#amount");
+const portions = $("#portions");
+const syncButtons = servingsControl(portions);
 const unit = $("#unit");
 const units = {G: "г", KG: "кг", ML: "мл", L: "л", PCS: "шт."};
 const number = new Intl.NumberFormat("ru-RU", {maximumSignificantDigits: 15});
@@ -32,7 +34,21 @@ async function request(url, options) {
 function showDish(dish) {
     const row = element("li", "", "dish");
     const info = element("div", "");
-    info.append(element("strong", dish.title), element("p", "Порции · " + number.format(dish.servings)));
+    const link = element("a", dish.title, "dish-title");
+    link.href = "/recipe.html?id=" + dish.recipeId;
+    const count = portions.cloneNode();
+    count.removeAttribute("id");
+    count.value = dish.servings;
+    const controls = element("div", "Порции", "dish-portions");
+    controls.append(count);
+    info.append(link, controls);
+    const sync = servingsControl(count);
+    count.oninput = async () => {
+        const servings = count.valueAsNumber;
+        count.value = dish.servings;
+        sync();
+        await saveDish(dish.recipeId, {servings});
+    };
     const actions = element("div", "", "actions");
     const edit = element("button", "Изменить");
     const remove = element("button", "Убрать");
@@ -113,6 +129,10 @@ async function loadPlan() {
     }
 }
 
+function saveDish(id, payload) {
+    return update(id, {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+}
+
 async function update(id, options) {
     $("#save").disabled = true;
     $("#cancel").disabled = true;
@@ -132,19 +152,14 @@ async function update(id, options) {
 
 function changeMode() {
     const selected = recipe.ingredients.find(i => String(i.id) === mode.value);
-    $("#unit-field").hidden = !selected;
-    $("#amount-label").textContent = selected ? "Количество" : "Порции (целое число)";
-    amount.min = amount.step = selected ? "0.000001" : "1";
-    amount.max = selected ? "999999999.999999" : "2147483647";
+    $(".plan-quantity").hidden = amount.disabled = !selected;
+    $("#portion-field").hidden = mode.value !== "";
+    $("#save").disabled = !selected && !Number.isInteger(portions.valueAsNumber);
     if (selected) {
         const compatible = [["G", "KG"], ["ML", "L"], ["PCS"]].find(group => group.includes(selected.unit));
         unit.replaceChildren(...compatible.map(key => new Option(units[key], key)));
         unit.value = selected.unit;
         amount.value = selected.amount;
-    } else {
-        const current = dishes.find(dish => dish.recipeId === recipe.id);
-        const servings = current ? current.servings : recipe.servings;
-        amount.value = Number.isInteger(servings) && servings <= 2147483647 ? servings : "";
     }
 }
 
@@ -158,6 +173,8 @@ async function openEditor(id) {
             + (current ? ". Сейчас в плане — " + number.format(current.servings) : "");
         $("#save").textContent = current ? "Сохранить" : "Добавить в план";
         mode.replaceChildren(new Option("Количеству порций", ""));
+        portions.value = current?.servings ?? recipe.servings;
+        syncButtons();
         for (const ingredient of recipe.ingredients) {
             if (!ingredient.toTaste) {
                 const label = ingredient.productName + " · " + number.format(ingredient.amount) + " " + units[ingredient.unit];
@@ -175,14 +192,15 @@ async function openEditor(id) {
 }
 
 mode.onchange = changeMode;
+portions.oninput = changeMode;
 $("#cancel").onclick = () => editor.close();
-editor.oncancel = event => { if ($("#save").disabled) event.preventDefault(); };
+editor.oncancel = event => { if ($("#cancel").disabled) event.preventDefault(); };
 $("#editor form").onsubmit = event => {
     event.preventDefault();
     const payload = mode.value
         ? {ingredientId: Number(mode.value), amount: amount.value, unit: unit.value}
-        : {servings: amount.valueAsNumber};
-    update(recipe.id, {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+        : {servings: portions.valueAsNumber};
+    saveDish(recipe.id, payload);
 };
 
 $("#copy").onclick = async () => {

@@ -1,4 +1,5 @@
 import {request} from "./api.js";
+import {confirmAction} from "./confirm-action.js";
 
 const labels = {
     products: {search: "Поиск продуктов", add: "Добавить продукт", name: "Название продукта"},
@@ -130,10 +131,12 @@ async function loadEntries(dictionary) {
 
 async function removeEntry(dictionary, entry, button) {
     if (dictionary.deleting.has(entry.id)) return;
-    const stockNote = dictionary.key === "products"
-        ? "\nЕсли у продукта есть домашний запас, он тоже будет удалён."
-        : "";
-    if (!window.confirm(`Удалить «${entry.name}»?${stockNote}`)) return;
+    const notes = {
+        products: "Если у продукта есть домашний запас, он тоже будет удалён.",
+        categories: "Категория исчезнет из всех рецептов. Сами рецепты сохранятся.",
+        equipment: "Эта запись исчезнет из всех рецептов. Сами рецепты сохранятся."
+    };
+    if (!await confirmAction(`Удалить «${entry.name}»?`, notes[dictionary.key])) return;
 
     dictionary.deleting.add(entry.id);
     button.disabled = true;

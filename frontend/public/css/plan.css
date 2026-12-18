@@ -28,8 +28,11 @@ h3 { font-weight: 650; margin-bottom: .45rem; }
 ul { list-style: none; padding: 0; }
 .dish { padding-block: 1rem; border-top: 1px solid var(--line); }
 .dish:last-child { padding-bottom: 0; }
-.dish strong { display: block; overflow-wrap: anywhere; }
-.dish p, .muted, th { color: var(--muted); }
+.dish-title { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.dish-title:hover { color: var(--accent-active); text-decoration: underline; }
+.dish-portions, .muted, th { color: var(--muted); }
+.dish-portions { display: flex; gap: .6rem; align-items: center; margin-top: .5rem; }
+.dish-portions .scale-stepper { width: 9rem; color: #e2e6eb; }
 .actions button { padding: .3rem 0; color: var(--accent-active); background: none; border: none; }
 .actions button:last-child, #error { color: #ffb5a7; }
 .actions button:hover { text-decoration: underline; }
@@ -55,9 +58,7 @@ td:last-child { font-weight: 700; color: var(--accent-active); }
     .plan-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
-    .layout { width: calc(100% - 1.5rem); }
     .panel { padding: .9rem; }
     .table { font-size: .8rem; }
     .table th, .table td { padding: .7rem .1rem; }
-    .site-nav { font-size: .85rem; gap: .7rem; }
 }

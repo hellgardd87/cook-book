@@ -20,29 +20,38 @@
         });
     </script>
 </head>
-<body class="stock-page-body">
+<body>
 <header class="site-header">
     <div class="layout header-inner">
         <a class="brand with-icon" href="/">
-            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#chef-hat"></use></svg>
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#chef-hat"></use></svg>
             Кулинарная книга
         </a>
         <nav class="site-nav" aria-label="Разделы книги">
             <a class="with-icon" href="/">
-                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#book-open"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#book-open"></use></svg>
                 Рецепты
             </a>
+            <a class="with-icon" href="/plan.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#cooking-pot"></use></svg>
+                План готовки
+            </a>
             <a class="with-icon" href="/stock.html" aria-current="page">
-                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#shopping-basket"></use></svg>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#shopping-basket"></use></svg>
                 Домашние запасы
             </a>
-            <a href="/dictionaries.html">Справочники</a>
+            <a class="with-icon" href="/dictionaries.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#library"></use></svg>
+                Справочники
+            </a>
         </nav>
     </div>
 </header>
 
 <main class="layout stock-page">
-    <h1>Домашние запасы</h1>
+    <div class="page-heading">
+        <h1>Домашние запасы</h1>
+    </div>
     <p class="stock-intro">Запасы учитываются при расчёте доступных порций.</p>
     <p id="load-status" class="stock-status" role="status">Загружаем запасы…</p>
     <button id="retry-stock" class="button secondary" type="button" hidden>Повторить загрузку</button>
@@ -53,11 +62,11 @@
             <div class="stock-tools">
                 <label class="stock-search">
                     <span class="visually-hidden">Поиск продуктов</span>
-                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#search"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#search"></use></svg>
                     <input id="product-search" type="search" placeholder="Поиск продуктов">
                 </label>
                 <button id="open-add" class="button primary with-icon" type="button">
-                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#plus"></use></svg>
+                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#plus"></use></svg>
                     Новый продукт
                 </button>
             </div>
@@ -105,6 +114,8 @@
         </section>
     </div>
 </main>
+<script type="module" src="/js/brand.js"></script>
+<script type="module" src="/js/footer.js"></script>
 
 <dialog id="add-dialog" class="stock-dialog" aria-labelledby="add-title">
     <form id="add">

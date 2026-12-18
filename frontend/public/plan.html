@@ -6,30 +6,48 @@
     <title>План готовки · Кулинарная книга</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
     <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="/css/icons.css">
     <link rel="stylesheet" href="/css/recipes.css">
     <link rel="stylesheet" href="/css/plan.css">
-    <script defer src="/js/plan.js"></script>
+    <script type="module" src="/js/plan.js"></script>
 </head>
 <body>
 <header class="site-header">
     <div class="layout header-inner">
-        <a class="brand" href="/">Кулинарная книга</a>
+        <a class="brand with-icon" href="/">
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#chef-hat"></use></svg>
+            Кулинарная книга
+        </a>
         <nav class="site-nav" aria-label="Разделы книги">
-            <a href="/">Рецепты</a>
-            <a href="/plan.html" aria-current="page">План готовки</a>
-            <a href="/stock.html">Домашние запасы</a>
+            <a class="with-icon" href="/">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#book-open"></use></svg>
+                Рецепты
+            </a>
+            <a class="with-icon" href="/plan.html" aria-current="page">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#cooking-pot"></use></svg>
+                План готовки
+            </a>
+            <a class="with-icon" href="/stock.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#shopping-basket"></use></svg>
+                Домашние запасы
+            </a>
+            <a class="with-icon" href="/dictionaries.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg?v=2#library"></use></svg>
+                Справочники
+            </a>
         </nav>
-        <a class="btn btn-primary button primary" href="/recipe-editor.html">Добавить рецепт</a>
     </div>
 </header>
 <main class="layout">
-    <h1>План готовки</h1>
+    <div class="page-heading">
+        <h1>План готовки</h1>
+    </div>
     <p id="status" role="status">Загружаем план…</p>
     <div class="plan-grid" hidden>
         <section class="card panel">
             <h2>Блюда <span id="dish-count" class="badge"></span></h2>
             <ul id="dishes"></ul>
-            <p id="empty" class="muted">Выбери рецепт в каталоге и нажми «В план готовки».</p>
+            <p id="empty" class="muted">Открой рецепт в каталоге и нажми «Добавить в план».</p>
             <a class="btn button primary" href="/">+ Добавить блюдо</a>
         </section>
         <section class="card panel">
@@ -55,6 +73,8 @@
         </section>
     </div>
 </main>
+<script type="module" src="/js/brand.js"></script>
+<script type="module" src="/js/footer.js"></script>
 <dialog id="editor" class="modal" aria-labelledby="dish-title">
     <form class="modal-box preview-inner editor-panel">
         <h2 id="dish-title"></h2>
@@ -62,9 +82,12 @@
         <label class="editor-field">Рассчитать по
             <select class="select" id="mode"></select>
         </label>
+        <div class="editor-field" id="portion-field">Порции
+            <input id="portions" type="number" min="1" max="2147483647" step="1" readonly>
+        </div>
         <div class="plan-quantity">
-            <label class="editor-field"><span id="amount-label">Порции</span>
-                <input class="input" id="amount" type="number" required>
+            <label class="editor-field">Количество
+                <input class="input" id="amount" type="number" min="0.000001" step="0.000001" max="999999999.999999" required>
             </label>
             <label class="editor-field" id="unit-field">Единица
                 <select id="unit" class="select"></select>

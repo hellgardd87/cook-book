@@ -18,7 +18,7 @@ export function createIcon(name) {
     icon.setAttribute("class", "icon");
     icon.setAttribute("aria-hidden", "true");
     const use = document.createElementNS(svgNamespace, "use");
-    use.setAttribute("href", `/icons/lucide.svg#${name}`);
+    use.setAttribute("href", `/icons/lucide.svg?v=2#${name}`);
     icon.append(use);
     return icon;
 }
@@ -30,10 +30,12 @@ export function recipeFacts({totalMinutes, activeMinutes, servings}, compact = f
     const fullServings = formatRecipeQuantity(servings, true);
     const servingLabel = servingLabels[servingPlural.select(servings)];
     const facts = [
-        ["clock", "Общее время приготовления", `${totalMinutes} мин`, "всего"],
-        ["timer", "Активное время приготовления", `${activeMinutes} мин`, "активно"],
-        ["users", "Количество порций", formattedServings, servingLabel]
+        ["clock", "Общее время приготовления", `${totalMinutes} мин`, "всего"]
     ];
+    if (!compact) {
+        facts.push(["timer", "Активное время приготовления", `${activeMinutes} мин`, "активно"]);
+    }
+    facts.push(["users", "Количество порций", formattedServings, servingLabel]);
 
     for (const [iconName, label, value, caption] of facts) {
         const group = document.createElement("div");

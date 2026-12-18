@@ -1,4 +1,5 @@
 import {request} from "./api.js";
+import {confirmAction} from "./confirm-action.js";
 
 const list = document.querySelector("#products");
 const empty = document.querySelector("#products-empty");
@@ -90,9 +91,9 @@ function productRow(product) {
     const name = document.createElement("span");
     name.textContent = product.name;
     button.append(name, stockSummary(stocks.get(product.id)));
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
         if (selected?.id !== product.id) {
-            if (!canSwitch()) return;
+            if (!await canSwitch()) return;
             list.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
             button.setAttribute("aria-pressed", "true");
             selectProduct(product);
@@ -119,8 +120,8 @@ function renderFromTop() {
     list.scrollTop = 0;
 }
 
-function canSwitch() {
-    return !dirty || window.confirm("Переключиться на другой продукт без сохранения изменений?");
+async function canSwitch() {
+    return !dirty || confirmAction("Сменить продукт?", "Несохранённые изменения запасов будут потеряны.", "Продолжить");
 }
 
 function selectProduct(product) {
@@ -204,7 +205,7 @@ add.addEventListener("submit", async event => {
         newName.focus();
         return;
     }
-    if (!canSwitch()) return;
+    if (!await canSwitch()) return;
 
     setBusy(true);
     showStatus(addStatus, "Добавляем продукт…");
@@ -238,7 +239,8 @@ async function loadStock() {
         const [catalog, saved] = await Promise.all([requestJson("products"), requestJson("stock")]);
         products = catalog.sort((first, second) => byName.compare(first.name, second.name));
         for (const stock of saved) stocks.set(stock.productId, stock);
-        if (products.length) selectProduct(products[0]);
+        const productId = Number(new URLSearchParams(location.search).get("productId"));
+        if (products.length) selectProduct(products.find(product => product.id === productId) ?? products[0]);
         renderList();
         panels.hidden = false;
         showStatus(loadStatus, "");
