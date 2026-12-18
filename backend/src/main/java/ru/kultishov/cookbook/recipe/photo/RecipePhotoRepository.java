@@ -19,4 +19,8 @@ public interface RecipePhotoRepository extends JpaRepository<RecipePhoto, Intege
             """, nativeQuery = true)
     void upsert(@Param("recipeId") Integer recipeId, @Param("contentType") String contentType,
                 @Param("data") byte[] data);
+
+    @Modifying
+    @Query("delete from RecipePhoto photo where photo.recipeId = :recipeId")
+    void deleteForRecipe(@Param("recipeId") Integer recipeId);
 }

@@ -50,6 +50,12 @@ public class RecipePhotoService {
         }
     }
 
+    @Transactional
+    public void delete(Integer recipeId) {
+        recipeRepository.findByIdForUpdate(recipeId).orElseThrow(() -> new RecipeNotFoundException(recipeId));
+        photoRepository.deleteForRecipe(recipeId);
+    }
+
     private String validateImage(byte[] data) throws IOException {
         try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(data))) {
             var readers = ImageIO.getImageReaders(input);

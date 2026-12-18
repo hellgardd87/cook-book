@@ -78,6 +78,21 @@ class RecipePhotoApiTests {
     }
 
     @Test
+    void deletesOnlyThePhotoAndAllowsRetry() throws Exception {
+        upload(photoUrl, image("png")).andExpect(status().isNoContent());
+
+        mvc.perform(delete(photoUrl)).andExpect(status().isNoContent());
+        mvc.perform(delete(photoUrl)).andExpect(status().isNoContent());
+
+        mvc.perform(get(photoUrl)).andExpect(status().isNotFound());
+        mvc.perform(get(RECIPES + "/{id}", recipeId)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.photoUrl").doesNotExist());
+        mvc.perform(get(RECIPES).param("q", "Soup")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].photoUrl").doesNotExist());
+        mvc.perform(delete(RECIPES + "/2147483647/photo")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void rejectsInvalidImageAndUnknownRecipe() throws Exception {
         upload(photoUrl, new byte[]{1, 2, 3}).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
