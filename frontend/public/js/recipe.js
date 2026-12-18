@@ -8,7 +8,7 @@ const unitGroups = [["G", "KG"], ["ML", "L"], ["PCS"]];
 const params = new URLSearchParams(window.location.search);
 const recipeId = params.get("id") ?? "";
 const catalogQuery = new URLSearchParams(params.get("catalog") ?? "");
-const catalogUrl = new URL("/recipes.html", window.location.origin);
+const catalogUrl = new URL("/", window.location.origin);
 catalogUrl.search = catalogQuery.toString();
 
 const recipeTitle = document.querySelector("#recipe-title");

@@ -53,7 +53,7 @@ let checkingPhoto = false;
 let saving = false;
 let activeDictionary;
 
-const catalogUrl = new URL("/recipes.html", window.location.origin);
+const catalogUrl = new URL("/", window.location.origin);
 catalogUrl.search = new URLSearchParams(catalog ?? "").toString();
 
 function recipePage(id) {
