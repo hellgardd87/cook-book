@@ -6,83 +6,100 @@
     <title>Каталог рецептов · Кулинарная книга</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
     <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="/css/recipes.css">
-    <script defer src="/js/recipes.js"></script>
+    <link rel="stylesheet" href="/css/icons.css">
+    <link rel="stylesheet" href="/css/recipes.css?v=3">
+    <script type="module" src="/js/recipes.js?v=3"></script>
 </head>
-<body>
+<body class="catalog-page-body">
 <header class="site-header">
     <div class="layout header-inner">
-        <a class="brand" href="/recipes.html">Кулинарная книга</a>
+        <a class="brand with-icon" href="/recipes.html">
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#chef-hat"></use></svg>
+            Кулинарная книга
+        </a>
         <nav class="site-nav" aria-label="Разделы книги">
-            <a href="/recipes.html" aria-current="page">Рецепты</a>
+            <a class="with-icon" href="/recipes.html" aria-current="page">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#book-open"></use></svg>
+                Рецепты
+            </a>
             <a href="/plan.html">План готовки</a>
-            <a href="/">Домашние запасы</a>
+            <a class="with-icon" href="/">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#shopping-basket"></use></svg>
+                Домашние запасы
+            </a>
+            <a href="/dictionaries.html">Справочники</a>
         </nav>
-        <a class="btn btn-primary button primary" href="/recipe-editor.html">Добавить рецепт</a>
     </div>
 </header>
 
 <main class="layout">
-    <h1>Каталог рецептов</h1>
+    <div class="catalog-heading">
+        <h1>Каталог рецептов</h1>
+        <a class="button primary with-icon" href="/recipe-editor.html">
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#plus"></use></svg>
+            Добавить рецепт
+        </a>
+    </div>
 
     <div class="catalog-layout">
         <aside aria-labelledby="filter-title">
-            <form id="catalog-filters" class="card filters">
+            <button id="mobile-filters" class="button secondary mobile-filter-toggle" type="button"
+                    aria-controls="catalog-filters" aria-expanded="false">Фильтры</button>
+            <form id="catalog-filters" class="filters">
                 <div class="filter-heading">
                     <h2 id="filter-title">Фильтры</h2>
-                    <button class="btn btn-link text-button" id="reset-filters" type="button">Сбросить</button>
+                    <button class="text-button" id="reset-filters" type="button">Сбросить</button>
                 </div>
 
-                <fieldset class="fieldset">
-                    <legend class="fieldset-legend">Категории</legend>
+                <details class="filter-group" open>
+                    <summary>Категории</summary>
                     <div class="filter-options" id="category-options">
                         <p class="muted">Загружаем категории…</p>
                     </div>
-                </fieldset>
+                    <button class="text-button filter-more" type="button" aria-controls="category-options" aria-expanded="false" hidden></button>
+                </details>
 
-                <fieldset class="fieldset">
-                    <legend class="fieldset-legend">Посуда и техника</legend>
+                <details class="filter-group" open>
+                    <summary>Посуда и техника</summary>
                     <div class="filter-options" id="equipment-options">
                         <p class="muted">Загружаем посуду…</p>
                     </div>
-                </fieldset>
+                    <button class="text-button filter-more" type="button" aria-controls="equipment-options" aria-expanded="false" hidden></button>
+                </details>
 
-                <div class="filter-field">
-                    <label for="max-time">Общее время</label>
+                <details class="filter-group" open>
+                    <summary>Общее время</summary>
                     <div class="time-field">
-                        <input class="input" id="max-time" name="maxTotalMinutes" type="number" placeholder="До" min="1" max="2147483647" step="1" aria-describedby="minutes">
+                        <input id="max-time" name="maxTotalMinutes" type="number" placeholder="До" min="1" max="2147483647" step="1" aria-label="Максимальное общее время" aria-describedby="minutes">
                         <span id="minutes">мин</span>
                     </div>
-                </div>
+                </details>
 
-                <div class="filter-field">
-                    <label for="freezable">Заморозка</label>
-                    <select class="select" id="freezable" name="freezable">
+                <details class="filter-group" open>
+                    <summary>Заморозка</summary>
+                    <select id="freezable" name="freezable" aria-label="Заморозка">
                         <option value="">Любая</option>
                         <option value="true">Можно замораживать</option>
                         <option value="false">Нельзя замораживать</option>
                     </select>
-                </div>
-
-                <button class="btn btn-primary button primary apply-filters" type="submit">Показать рецепты</button>
+                </details>
             </form>
         </aside>
 
         <section id="catalog-results" class="catalog-results" aria-label="Результаты поиска" tabindex="-1">
             <div class="results-toolbar">
                 <div class="search-box">
-                    <input class="input" id="search" form="catalog-filters" name="q" type="search" aria-label="Поиск по названию" placeholder="Поиск по названию">
-                    <button class="btn btn-primary button primary" form="catalog-filters" type="submit">Найти</button>
+                    <input id="search" form="catalog-filters" name="q" type="search" aria-label="Поиск по названию" placeholder="Поиск по названию">
+                    <button class="catalog-search-button" form="catalog-filters" type="submit" aria-label="Найти рецепты">
+                        <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#search"></use></svg>
+                    </button>
                 </div>
-                <div class="sort-field">
-                    <label for="catalog-sort">Сортировка</label>
-                    <select class="select" id="catalog-sort" form="catalog-filters" name="sort">
-                        <option value="title,asc">Название ↑</option>
-                        <option value="title,desc">Название ↓</option>
-                        <option value="totalMinutes,asc">Сначала быстрые</option>
-                        <option value="totalMinutes,desc">Сначала долгие</option>
-                    </select>
-                </div>
+                <select id="catalog-sort" form="catalog-filters" name="sort" aria-label="Сортировка">
+                    <option value="title,asc">По названию ↑</option>
+                    <option value="title,desc">По названию ↓</option>
+                    <option value="totalMinutes,asc">Сначала быстрые</option>
+                    <option value="totalMinutes,desc">Сначала долгие</option>
+                </select>
             </div>
             <p id="catalog-status" class="muted" role="status">Загружаем рецепты…</p>
 
@@ -107,35 +124,20 @@
 <template id="recipe-template">
     <article class="card recipe-card">
         <div class="recipe-media">
-            <span class="muted">Фото пока нет</span>
+            <span class="muted recipe-photo-placeholder">Фото пока нет</span>
             <img class="recipe-photo" alt="" loading="lazy" decoding="async" hidden>
+            <span class="badge freezing-label with-icon" hidden>
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#snowflake"></use></svg>
+                Можно заморозить
+            </span>
         </div>
         <div class="recipe-card-content">
-            <span class="badge freezing-label" hidden>Можно заморозить</span>
-            <h2 class="recipe-title"></h2>
+            <h2 class="recipe-title"><a class="open-recipe"></a></h2>
             <p class="recipe-description"></p>
-            <dl class="recipe-facts">
-                <div><dt>Всего</dt><dd class="total-time"></dd></div>
-                <div><dt>Активно</dt><dd class="active-time"></dd></div>
-                <div><dt>Порции</dt><dd class="servings"></dd></div>
-            </dl>
-            <button class="btn btn-link text-button open-recipe" type="button">Открыть рецепт <span aria-hidden="true">→</span></button>
-            <a class="btn button secondary plan-link" href="/plan.html">В план готовки</a>
+            <a class="button secondary plan-link" href="/plan.html">В план готовки</a>
         </div>
     </article>
 </template>
 
-<dialog id="recipe-preview" class="modal" aria-labelledby="preview-title">
-    <div class="modal-box preview-inner">
-        <form method="dialog" class="preview-actions">
-            <a id="edit-recipe" class="btn btn-primary button primary" hidden>Редактировать</a>
-            <button type="button" id="delete-recipe" class="btn btn-outline btn-error button" hidden>Удалить рецепт</button>
-            <button type="submit" class="btn btn-outline button secondary" autofocus>Закрыть</button>
-        </form>
-        <h2 id="preview-title"></h2>
-        <p id="preview-status" role="status"></p>
-        <div id="preview-content"></div>
-    </div>
-</dialog>
 </body>
 </html>

@@ -1,154 +1,254 @@
-const list = document.querySelector('#products');
-const editor = document.querySelector('#editor');
-const fields = editor.querySelector('fieldset');
-const input = document.querySelector('#amount');
-const unit = document.querySelector('#unit');
-const always = document.querySelector('#always');
-const add = document.querySelector('#add');
-const newName = document.querySelector('#new-name');
-const units = {G: 'г', KG: 'кг', ML: 'мл', L: 'л', PCS: 'шт.'};
+import {request} from "./api.js";
+
+const list = document.querySelector("#products");
+const empty = document.querySelector("#products-empty");
+const search = document.querySelector("#product-search");
+const filters = document.querySelector("#stock-filters");
+const panels = document.querySelector("#stock-panels");
+const loadStatus = document.querySelector("#load-status");
+const retry = document.querySelector("#retry-stock");
+const editor = document.querySelector("#editor");
+const fields = editor.querySelector("fieldset");
+const selectedTitle = document.querySelector("#selected");
+const editorEmpty = document.querySelector("#editor-empty");
+const stockStatus = document.querySelector("#stock-status");
+const input = document.querySelector("#amount");
+const unit = document.querySelector("#unit");
+const always = document.querySelector("#always");
+const openAdd = document.querySelector("#open-add");
+const addDialog = document.querySelector("#add-dialog");
+const add = document.querySelector("#add");
+const addFields = add.querySelector("fieldset");
+const addStatus = document.querySelector("#add-status");
+const newName = document.querySelector("#new-name");
+const units = {G: "г", KG: "кг", ML: "мл", L: "л", PCS: "шт."};
+const byName = new Intl.Collator("ru-RU", {sensitivity: "base", numeric: true});
+const quantityFormat = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 6});
+const amountInputFormat = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 6, useGrouping: false});
 const stocks = new Map();
 let products = [];
 let selected;
 let dirty = false;
+let busy = false;
 
-function message(text, error = false) {
-    const status = document.querySelector('#status');
-    status.textContent = text;
-    status.classList.toggle('error', error);
+function showStatus(element, text, error = false) {
+    element.textContent = text;
+    element.classList.toggle("error", error);
 }
 
-async function request(path, method = 'GET', body) {
-    const response = await fetch('/api/v1/' + path, {
+async function requestJson(path, method = "GET", body) {
+    const response = await request(`/api/v1/${path}`, {
         method,
-        headers: body ? {'Content-Type': 'application/json'} : {},
+        headers: body ? {"Content-Type": "application/json"} : {},
         body: JSON.stringify(body)
     });
-    const result = await response.json();
-    if (!response.ok) {
-        throw new Error(result.errors?.[0]?.message || result.detail || 'Ошибка запроса');
+    return response.json();
+}
+
+function searchKey(value) {
+    return value.toLocaleLowerCase("ru-RU").replaceAll("ё", "е");
+}
+
+function hasQuantity(stock) {
+    return stock?.amount != null && Number(stock.amount) > 0;
+}
+
+function matchesStock(stock, filter) {
+    const available = hasQuantity(stock) || stock?.alwaysAtHome === true;
+    switch (filter) {
+        case "available": return available;
+        case "empty": return !available;
+        case "always": return stock?.alwaysAtHome === true;
+        default: return true;
     }
-    return result;
+}
+
+function stockSummary(stock) {
+    const summary = document.createElement("span");
+    summary.className = "stock-summary";
+    if (hasQuantity(stock)) summary.append(`${quantityFormat.format(stock.amount)}\u00a0${units[stock.unit]}`);
+    if (stock?.alwaysAtHome) {
+        const flag = document.createElement("span");
+        flag.className = "stock-always";
+        flag.textContent = "Всегда есть дома";
+        summary.append(flag);
+    }
+    if (!summary.hasChildNodes()) {
+        summary.classList.add("stock-empty");
+        summary.textContent = "Нет запасов";
+    }
+    return summary;
+}
+
+function productRow(product) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "stock-row";
+    button.dataset.productId = product.id;
+    button.setAttribute("aria-pressed", String(selected?.id === product.id));
+    const name = document.createElement("span");
+    name.textContent = product.name;
+    button.append(name, stockSummary(stocks.get(product.id)));
+    button.addEventListener("click", () => {
+        if (selected?.id !== product.id) {
+            if (!canSwitch()) return;
+            list.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+            button.setAttribute("aria-pressed", "true");
+            selectProduct(product);
+        }
+        if (matchMedia("(max-width: 48rem)").matches) selectedTitle.focus();
+    });
+    item.append(button);
+    return item;
 }
 
 function renderList() {
-    list.replaceChildren();
-    for (const product of products) {
-        const stock = stocks.get(product.id);
-        const summary = [];
-        if (stock?.amount != null) summary.push(stock.amount + ' ' + units[stock.unit]);
-        if (stock?.alwaysAtHome) summary.push('Всегда есть дома');
-        const item = document.createElement('li');
-        const button = document.createElement('button');
-        button.textContent = product.name;
-        button.setAttribute('aria-pressed', String(selected?.id === product.id));
-        const details = document.createElement('small');
-        details.textContent = summary.join(' · ') || 'Нет запасов';
-        button.append(details);
-        button.onclick = () => {
-            if (selected?.id === product.id || !canSwitch()) return;
-            selectProduct(product);
-            message('');
-        };
-        item.append(button);
-        list.append(item);
-    }
+    const query = searchKey(search.value.trim());
+    const filter = filters.querySelector("input:checked").value;
+    const matching = products.filter(product => searchKey(product.name).includes(query)
+        && matchesStock(stocks.get(product.id), filter));
+    list.replaceChildren(...matching.map(productRow));
+    list.hidden = matching.length === 0;
+    empty.hidden = matching.length > 0;
+    empty.textContent = products.length ? "Нет продуктов по выбранным условиям." : "Добавьте первый продукт, чтобы указать его запас.";
+}
+
+function renderFromTop() {
+    renderList();
+    list.scrollTop = 0;
 }
 
 function canSwitch() {
-    return !dirty || confirm('Переключиться на другой продукт без сохранения изменений?');
+    return !dirty || window.confirm("Переключиться на другой продукт без сохранения изменений?");
 }
 
 function selectProduct(product) {
     selected = product;
     const stock = stocks.get(product.id);
-    document.querySelector('#selected').textContent = product.name;
-    editor.reset();
-    input.value = stock?.amount ?? '';
-    unit.value = stock?.unit ?? '';
+    selectedTitle.textContent = product.name;
+    editor.hidden = false;
+    editorEmpty.hidden = true;
+    input.value = stock?.amount == null ? "" : amountInputFormat.format(stock.amount);
+    unit.value = stock?.unit ?? "";
     always.checked = stock?.alwaysAtHome ?? false;
     dirty = false;
-    renderList();
+    fields.disabled = busy;
+    showStatus(stockStatus, "");
 }
 
-function setBusy(busy) {
+function setBusy(next) {
+    busy = next;
     fields.disabled = busy || !selected;
-    add.querySelector('button').disabled = busy;
-    newName.disabled = busy;
+    openAdd.disabled = search.disabled = filters.disabled = addFields.disabled = busy;
     list.inert = busy;
 }
 
-editor.oninput = () => {
+search.addEventListener("input", renderFromTop);
+filters.addEventListener("change", renderFromTop);
+editor.addEventListener("input", () => {
     dirty = true;
-    message('');
-};
-
-document.querySelector('#clear').onclick = () => {
-    input.value = '';
-    unit.value = '';
+    showStatus(stockStatus, "");
+});
+document.querySelector("#clear").addEventListener("click", () => {
+    input.value = "";
+    unit.value = "";
     dirty = true;
-    message('Нажми «Сохранить», чтобы убрать количество.');
-};
+    showStatus(stockStatus, "Нажмите «Сохранить», чтобы убрать количество.");
+});
 
-editor.onsubmit = async event => {
+editor.addEventListener("submit", async event => {
     event.preventDefault();
-    const amount = input.value.trim().replace(',', '.');
+    if (busy || !selected) return;
+    const amount = input.value.trim().replace(",", ".");
     if (amount && !/^[0-9]{1,9}(\.[0-9]{1,6})?$/.test(amount)) {
-        message('Введи неотрицательное число до 9 цифр перед запятой и до 6 после.', true);
+        showStatus(stockStatus, "Введите неотрицательное число до 9 цифр перед запятой и до 6 после.", true);
         input.focus();
         return;
     }
     if (amount && !unit.value) {
-        message('Выбери единицу измерения.', true);
+        showStatus(stockStatus, "Выберите единицу измерения.", true);
         unit.focus();
         return;
     }
-    setBusy(true);
-    try {
-        const saved = await request('stock/' + selected.id, 'PUT', {
-            amount: amount || null, unit: amount ? unit.value : null, alwaysAtHome: always.checked
-        });
-        stocks.set(selected.id, saved);
-        selectProduct(selected);
-        message('Запасы сохранены.');
-    } catch (error) {
-        message('Не удалось сохранить запасы. ' + error.message, true);
-    } finally {
-        setBusy(false);
-    }
-};
 
-add.onsubmit = async event => {
-    event.preventDefault();
-    if (!newName.value.trim() || !canSwitch()) return;
+    const body = {amount: amount || null, unit: amount ? unit.value : null, alwaysAtHome: always.checked};
     setBusy(true);
     try {
-        const product = await request('products', 'POST', {name: newName.value.trim()});
-        products.push(product);
-        products.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-        add.reset();
-        selectProduct(product);
-        list.querySelector('[aria-pressed=true]').scrollIntoView({block: 'nearest'});
-        message('Продукт добавлен.');
+        stocks.set(selected.id, await requestJson(`stock/${selected.id}`, "PUT", body));
+        selectProduct(selected);
+        renderList();
+        showStatus(stockStatus, "Запасы сохранены.");
     } catch (error) {
-        message('Не удалось добавить продукт. ' + error.message, true);
+        showStatus(stockStatus, `Не удалось сохранить запасы. ${error.message}`, true);
     } finally {
         setBusy(false);
     }
-};
+});
+
+openAdd.addEventListener("click", () => {
+    add.reset();
+    showStatus(addStatus, "");
+    addDialog.showModal();
+});
+document.querySelector("#cancel-add").addEventListener("click", () => addDialog.close());
+addDialog.addEventListener("cancel", event => {
+    if (busy) event.preventDefault();
+});
+add.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (busy) return;
+    const name = newName.value.trim();
+    if (!name) {
+        showStatus(addStatus, "Введите название продукта.", true);
+        newName.focus();
+        return;
+    }
+    if (!canSwitch()) return;
+
+    setBusy(true);
+    showStatus(addStatus, "Добавляем продукт…");
+    try {
+        const product = await requestJson("products", "POST", {name});
+        products.push(product);
+        products.sort((first, second) => byName.compare(first.name, second.name));
+        search.value = "";
+        filters.querySelector('[value="all"]').checked = true;
+        selectProduct(product);
+        renderList();
+        const row = list.querySelector('[aria-pressed="true"]');
+        const offset = row.getBoundingClientRect().top - list.getBoundingClientRect().top;
+        list.scrollTop += offset - (list.clientHeight - row.offsetHeight) / 2;
+        addDialog.close();
+        showStatus(stockStatus, "Продукт добавлен.");
+    } catch (error) {
+        showStatus(addStatus, `Не удалось добавить продукт. ${error.message}`, true);
+    } finally {
+        setBusy(false);
+        if (addDialog.open) newName.focus();
+        else selectedTitle.focus({preventScroll: !matchMedia("(max-width: 48rem)").matches});
+    }
+});
 
 async function loadStock() {
     setBusy(true);
+    retry.hidden = true;
+    showStatus(loadStatus, "Загружаем запасы…");
     try {
-        const [catalog, saved] = await Promise.all([request('products'), request('stock')]);
-        products = catalog;
+        const [catalog, saved] = await Promise.all([requestJson("products"), requestJson("stock")]);
+        products = catalog.sort((first, second) => byName.compare(first.name, second.name));
         for (const stock of saved) stocks.set(stock.productId, stock);
         if (products.length) selectProduct(products[0]);
-        message(products.length ? '' : 'Добавь первый продукт, чтобы указать запасы.');
+        renderList();
+        panels.hidden = false;
+        showStatus(loadStatus, "");
+    } catch (error) {
+        showStatus(loadStatus, `Не удалось загрузить запасы. ${error.message}`, true);
+        retry.hidden = false;
+    } finally {
         setBusy(false);
-    } catch {
-        message('Не удалось загрузить запасы. Проверь подключение и обнови страницу.', true);
     }
 }
 
+retry.addEventListener("click", loadStock);
 loadStock();

@@ -1,0 +1,187 @@
+.dictionaries-body {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    min-height: 24rem;
+}
+
+.dictionaries-body .header-inner { min-height: 3.25rem; }
+
+.dictionaries-page {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: min(89%, 88rem);
+    min-height: 0;
+    padding-bottom: .85rem;
+}
+
+.dictionaries-page h1 {
+    margin: .85rem 0 .75rem;
+    font-size: clamp(1.85rem, 3vw, 2.6rem);
+    line-height: 1.12;
+}
+
+.dictionary-grid {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: clamp(11.5rem, 19vw, 15.5rem) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: .75rem;
+}
+
+.dictionary-nav, .dictionary-panel, .dictionary-dialog {
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--paper);
+}
+
+.dictionary-nav { padding: .55rem; }
+.dictionary-nav-list, .dictionary-list { list-style: none; margin: 0; padding: 0; }
+.dictionary-nav-list { display: grid; gap: .3rem; }
+.dictionary-nav-list li + li { border-top: 1px solid var(--line); padding-top: .3rem; }
+.dictionary-nav-list a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .6rem;
+    padding: .52rem .6rem;
+    border-radius: .55rem;
+    font-size: .98rem;
+    font-weight: 720;
+    line-height: 1.25;
+    text-decoration: none;
+}
+.dictionary-nav-list a:hover { background: var(--accent-tint); }
+.dictionary-nav-list a[aria-current] { background: var(--accent-active); color: var(--page-bg); }
+.dictionary-count {
+    flex: none;
+    min-width: 1.6rem;
+    padding: .18rem .4rem;
+    border-radius: .5rem;
+    background: #343e49;
+    font-size: .86em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.dictionary-nav-list a[aria-current] .dictionary-count {
+    background: color-mix(in srgb, var(--accent-active) 80%, var(--page-bg));
+    color: var(--page-bg);
+}
+
+.dictionary-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    padding: .8rem;
+}
+.dictionary-heading {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem .75rem;
+    margin-bottom: .6rem;
+}
+.dictionary-heading h2, .dictionary-dialog h2 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2vw, 1.65rem);
+    font-weight: 750;
+    line-height: 1.2;
+}
+.dictionary-heading .button { min-height: 2.25rem; padding: .3rem .8rem; font-size: .92rem; }
+.dictionary-filters {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: .6rem;
+}
+.dictionary-filters :is(input[type="search"], select) { width: 100%; min-height: 2.3rem; padding-block: .32rem; font-size: .95rem; }
+.dictionary-search { position: relative; }
+.dictionary-search .icon { position: absolute; top: 50%; left: .8rem; transform: translateY(-50%); }
+.dictionary-search input { padding-left: 2.5rem; }
+.dictionary-search input::placeholder { color: var(--muted); }
+.dictionary-filters :is(input, select):disabled { opacity: .6; }
+.dictionary-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    scrollbar-color: #5a6674 var(--paper);
+}
+.dictionary-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .65rem;
+    padding: .36rem .45rem;
+    border-bottom: 1px solid var(--line);
+    font-size: .98rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.dictionary-list span { min-width: 0; }
+.dictionary-remove { flex: none; color: #ffa997; font-size: .9rem; }
+.dictionary-remove:disabled { opacity: .5; cursor: default; }
+.dictionary-message { margin: .55rem 0; overflow-wrap: anywhere; }
+.dictionary-message:empty { display: none; }
+.dictionary-empty { margin: .65rem 0; color: var(--muted); }
+.dictionary-total { flex: none; margin-top: auto; padding-top: .55rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+
+.dictionary-dialog { width: min(29rem, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem); margin: auto; padding: 1.2rem; color: inherit; }
+.dictionary-dialog::backdrop { background: #101418b8; }
+.dictionary-dialog form { display: grid; gap: .95rem; }
+.dictionary-dialog h2 { font-size: 1.45rem; }
+.dictionary-dialog .dictionary-message { margin: 0; }
+
+.dictionary-toast {
+    position: fixed;
+    z-index: 10;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    left: 50%;
+    width: max-content;
+    max-width: min(25rem, calc(100% - 1.5rem));
+    margin: 0;
+    padding: .4rem .7rem;
+    border-radius: .45rem;
+    background: var(--accent);
+    color: var(--page-bg);
+    font-size: .875rem;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    opacity: 0;
+    transform: translate(-50%, .4rem);
+    transition: opacity .18s ease, transform .18s ease;
+    pointer-events: none;
+}
+.dictionary-toast.is-visible { opacity: 1; transform: translateX(-50%); }
+
+@media (prefers-reduced-motion: reduce) {
+    .dictionary-toast { transform: translateX(-50%); transition-property: opacity; }
+}
+
+@media (max-width: 48rem) {
+    .dictionaries-body { min-height: 29rem; }
+    .dictionaries-body .header-inner { gap: .15rem .8rem; padding-block: .45rem; }
+    .dictionaries-body .site-nav { gap: .15rem .85rem; font-size: .85rem; }
+    .dictionaries-body .site-nav a { padding-block: .3rem; }
+    .dictionaries-page { width: calc(100% - 1.5rem); }
+    .dictionary-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .dictionary-nav { padding: .4rem; }
+    .dictionary-nav-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .dictionary-nav-list li + li { border: 0; padding: 0; }
+    .dictionary-nav-list a { height: 100%; padding: .45rem .35rem; gap: .3rem; }
+    .dictionary-list li { padding-block: .48rem; }
+}
+
+@media (max-width: 30rem) {
+    .dictionary-nav-list a { flex-direction: column; justify-content: center; text-align: center; overflow-wrap: anywhere; font-size: .88rem; }
+    .dictionary-filters { grid-template-columns: minmax(0, 1fr); }
+}

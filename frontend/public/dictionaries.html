@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Справочники · Кулинарная книга</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="/css/icons.css">
+    <link rel="stylesheet" href="/css/recipes.css?v=3">
+    <link rel="stylesheet" href="/css/dictionaries.css?v=3">
+    <script type="module" src="/js/dictionaries.js?v=2"></script>
+</head>
+<body class="dictionaries-body">
+<header class="site-header">
+    <div class="layout header-inner">
+        <a class="brand with-icon" href="/recipes.html">
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#chef-hat"></use></svg>
+            Кулинарная книга
+        </a>
+        <nav class="site-nav" aria-label="Разделы книги">
+            <a class="with-icon" href="/recipes.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#book-open"></use></svg>
+                Рецепты
+            </a>
+            <a class="with-icon" href="/">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#shopping-basket"></use></svg>
+                Домашние запасы
+            </a>
+            <a href="/dictionaries.html" aria-current="page">Справочники</a>
+        </nav>
+    </div>
+</header>
+
+<main class="layout dictionaries-page">
+    <h1>Справочники</h1>
+    <div class="dictionary-grid">
+        <nav class="dictionary-nav" aria-label="Виды справочников">
+            <ul class="dictionary-nav-list">
+                <li><a href="?section=products" data-dictionary="products">
+                    <span>Продукты</span><span class="dictionary-count" hidden></span>
+                </a></li>
+                <li><a href="?section=categories" data-dictionary="categories">
+                    <span>Категории</span><span class="dictionary-count" hidden></span>
+                </a></li>
+                <li><a href="?section=equipment" data-dictionary="equipment">
+                    <span>Посуда и техника</span><span class="dictionary-count" hidden></span>
+                </a></li>
+            </ul>
+        </nav>
+
+        <section class="dictionary-panel" aria-labelledby="dictionary-title">
+            <div class="dictionary-heading">
+                <h2 id="dictionary-title">Продукты</h2>
+                <button id="dictionary-add" class="button primary with-icon" type="button" disabled>
+                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#plus"></use></svg>
+                    Добавить
+                </button>
+            </div>
+            <div class="dictionary-filters">
+                <label class="dictionary-search">
+                    <span id="dictionary-search-label" class="visually-hidden">Поиск продуктов</span>
+                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#search"></use></svg>
+                    <input id="dictionary-search" type="search" placeholder="Поиск продуктов" disabled>
+                </label>
+                <label>
+                    <span class="visually-hidden">Сортировка</span>
+                    <select id="dictionary-sort" disabled>
+                        <option value="asc">По алфавиту</option>
+                        <option value="desc">В обратном порядке</option>
+                    </select>
+                </label>
+            </div>
+            <p id="dictionary-message" class="dictionary-message" role="status">Загружаем список…</p>
+            <button id="dictionary-retry" class="button secondary" type="button" hidden>Повторить загрузку</button>
+            <ul id="dictionary-list" class="dictionary-list" tabindex="0" aria-labelledby="dictionary-title" hidden></ul>
+            <p id="dictionary-empty" class="dictionary-empty" hidden></p>
+            <footer id="dictionary-total" class="dictionary-total" aria-live="polite" hidden></footer>
+        </section>
+    </div>
+</main>
+
+<dialog id="dictionary-dialog" class="dictionary-dialog" aria-labelledby="dictionary-dialog-title">
+    <form id="dictionary-form">
+        <h2 id="dictionary-dialog-title"></h2>
+        <label class="editor-field">
+            <span id="dictionary-name-label"></span>
+            <input id="dictionary-name" name="name" required maxlength="255" autofocus>
+        </label>
+        <p id="dictionary-form-message" class="dictionary-message" role="status"></p>
+        <div class="preview-actions">
+            <button id="dictionary-cancel" class="button secondary" type="button">Отмена</button>
+            <button id="dictionary-save" class="button primary" type="submit">Добавить</button>
+        </div>
+    </form>
+</dialog>
+<p id="dictionary-toast" class="dictionary-toast" role="status"></p>
+</body>
+</html>

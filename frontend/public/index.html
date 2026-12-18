@@ -1,54 +1,86 @@
 <!doctype html>
-<html lang="ru" data-theme="light">
+<html lang="ru" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Домашние запасы · Кулинарная книга</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
     <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="/css/stock.css">
-    <script defer src="/js/stock.js"></script>
+    <link rel="stylesheet" href="/css/icons.css">
+    <link rel="stylesheet" href="/css/recipes.css?v=3">
+    <link rel="stylesheet" href="/css/stock.css?v=3">
+    <script type="module">
+        import("/js/stock.js?v=2").catch(() => {
+            const status = document.querySelector("#load-status");
+            const retry = document.querySelector("#retry-stock");
+            status.textContent = "Не удалось запустить страницу запасов.";
+            status.classList.add("error");
+            retry.hidden = false;
+            retry.addEventListener("click", () => location.reload(), {once: true});
+        });
+    </script>
 </head>
-<body>
-<main>
-    <header>
-        <div>
-            <p class="brand">Кулинарная книга</p>
-            <h1>Домашние запасы</h1>
-            <p>При расчёте покупок учтём, сколько продуктов уже есть дома.</p>
-            <a class="link" href="/recipes.html">Каталог рецептов</a>
-        </div>
-        <svg viewBox="0 0 210 120" fill="none" stroke="#294d40" stroke-width="3" aria-hidden="true">
-            <path d="M6 111h198" stroke-linecap="round"/>
-            <rect x="77" y="18" width="65" height="92" rx="14" fill="#fffdf5"/>
-            <path d="M83 54q12-10 28-3t25-2v47q0 8-8 8H91q-8 0-8-8Z" fill="#efbd60" stroke="none"/>
-            <rect x="76" y="12" width="67" height="13" rx="5" fill="#a0b797"/>
-            <rect x="17" y="49" width="70" height="61" rx="13" fill="#f1ac86"/>
-            <rect x="20" y="43" width="64" height="12" rx="4" fill="#fffdf5"/>
-            <rect x="31" y="69" width="42" height="22" rx="5" fill="#fffdf5"/>
-            <path d="M43 80h18M157 103l20-72" stroke-linecap="round"/>
-            <path d="M167 69q-24-9-15-32 19 8 15 32Zm5-17q25 0 28-23-23 0-28 23Z" fill="#a0b797"/>
-            <path d="M139 75h48l-5 26q-2 9-10 9h-19q-8 0-10-9Z" fill="#fffdf5"/>
-        </svg>
-    </header>
-    <p id="status" role="status">Загружаем продукты…</p>
-    <div class="panels">
-        <section>
-            <h2>Продукты</h2>
-            <form id="add">
-                <input id="new-name" aria-label="Название нового продукта" placeholder="Новый продукт" required maxlength="255">
-                <button class="btn" type="submit" disabled>Добавить</button>
-            </form>
-            <ul id="products" aria-label="Выбор продукта"></ul>
+<body class="stock-page-body">
+<header class="site-header">
+    <div class="layout header-inner">
+        <a class="brand with-icon" href="/recipes.html">
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#chef-hat"></use></svg>
+            Кулинарная книга
+        </a>
+        <nav class="site-nav" aria-label="Разделы книги">
+            <a class="with-icon" href="/recipes.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#book-open"></use></svg>
+                Рецепты
+            </a>
+            <a class="with-icon" href="/" aria-current="page">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#shopping-basket"></use></svg>
+                Домашние запасы
+            </a>
+            <a href="/dictionaries.html">Справочники</a>
+        </nav>
+    </div>
+</header>
+
+<main class="layout stock-page">
+    <h1>Домашние запасы</h1>
+    <p class="stock-intro">Запасы учитываются при расчёте доступных порций.</p>
+    <p id="load-status" class="stock-status" role="status">Загружаем запасы…</p>
+    <button id="retry-stock" class="button secondary" type="button" hidden>Повторить загрузку</button>
+
+    <div id="stock-panels" class="stock-panels" hidden>
+        <section class="stock-panel" aria-labelledby="products-title">
+            <h2 id="products-title">Продукты</h2>
+            <div class="stock-tools">
+                <label class="stock-search">
+                    <span class="visually-hidden">Поиск продуктов</span>
+                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#search"></use></svg>
+                    <input id="product-search" type="search" placeholder="Поиск продуктов">
+                </label>
+                <button id="open-add" class="button primary with-icon" type="button">
+                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#plus"></use></svg>
+                    Новый продукт
+                </button>
+            </div>
+            <fieldset id="stock-filters" class="stock-filters">
+                <legend class="visually-hidden">Фильтр продуктов по запасу</legend>
+                <label><input class="visually-hidden" name="stock-filter" type="radio" value="all" checked><span>Все</span></label>
+                <label><input class="visually-hidden" name="stock-filter" type="radio" value="available"><span>В наличии</span></label>
+                <label><input class="visually-hidden" name="stock-filter" type="radio" value="empty"><span>Нет запасов</span></label>
+                <label><input class="visually-hidden" name="stock-filter" type="radio" value="always"><span>Всегда есть дома</span></label>
+            </fieldset>
+            <div class="stock-columns" aria-hidden="true"><span>Продукт</span><span>Запас</span></div>
+            <ul id="products" class="stock-products" tabindex="0" aria-label="Выбор продукта"></ul>
+            <p id="products-empty" class="stock-empty" role="status" hidden></p>
         </section>
-        <section>
-            <h2 id="selected">Выбери продукт</h2>
-            <form id="editor">
+
+        <section class="stock-panel" aria-labelledby="selected">
+            <h2 id="selected" tabindex="-1">Выберите продукт</h2>
+            <p id="editor-empty" class="stock-empty">Выберите продукт из списка, чтобы указать его запас.</p>
+            <form id="editor" hidden>
                 <fieldset disabled>
-                    <p>Оставь поле пустым, чтобы убрать количество.</p>
-                    <div class="quantity">
-                        <label for="amount">Количество</label>
-                        <input id="amount" inputmode="decimal" placeholder="—">
+                    <label class="stock-quantity-label" for="amount">Количество в запасе</label>
+                    <div class="stock-quantity">
+                        <input id="amount" inputmode="decimal" aria-describedby="quantity-hint" placeholder="—">
                         <select id="unit" aria-label="Единица измерения">
                             <option value="">—</option>
                             <option value="G">г</option>
@@ -58,16 +90,36 @@
                             <option value="PCS">шт.</option>
                         </select>
                     </div>
-                    <label class="flag"><input id="always" type="checkbox">Всегда есть дома</label>
-                    <p>По умолчанию исключим этот продукт из покупок.</p>
-                    <div class="actions">
-                        <button class="btn" type="submit">Сохранить</button>
-                        <button class="btn" type="button" id="clear">Убрать количество</button>
+                    <p class="stock-hint" id="quantity-hint">Оставьте поле пустым, чтобы убрать количество.</p>
+                    <label class="stock-flag">
+                        <input id="always" type="checkbox" aria-describedby="always-hint">Всегда есть дома
+                    </label>
+                    <p class="stock-hint stock-flag-hint" id="always-hint">Считать продукт доступным при расчёте порций.</p>
+                    <div class="stock-actions">
+                        <button class="button primary" type="submit">Сохранить</button>
+                        <button class="button secondary" type="button" id="clear">Убрать количество</button>
                     </div>
                 </fieldset>
+                <p id="stock-status" class="stock-status" role="status"></p>
             </form>
         </section>
     </div>
 </main>
+
+<dialog id="add-dialog" class="stock-dialog" aria-labelledby="add-title">
+    <form id="add">
+        <fieldset>
+            <h2 id="add-title">Новый продукт</h2>
+            <label class="editor-field">Название продукта
+                <input id="new-name" required maxlength="255" autofocus>
+            </label>
+            <p id="add-status" class="stock-status" role="status"></p>
+            <div class="stock-actions">
+                <button id="cancel-add" class="button secondary" type="button">Отмена</button>
+                <button class="button primary" type="submit">Добавить</button>
+            </div>
+        </fieldset>
+    </form>
+</dialog>
 </body>
 </html>

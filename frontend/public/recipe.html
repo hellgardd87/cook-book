@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Рецепт · Кулинарная книга</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="/css/icons.css">
+    <link rel="stylesheet" href="/css/recipes.css?v=3">
+    <script type="module" src="/js/recipe.js?v=2"></script>
+</head>
+<body class="recipe-detail-body">
+<header class="site-header">
+    <div class="layout header-inner">
+        <a class="brand with-icon" href="/recipes.html">
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#chef-hat"></use></svg>
+            Кулинарная книга
+        </a>
+        <nav class="site-nav" aria-label="Разделы книги">
+            <a class="with-icon" href="/recipes.html" aria-current="location">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#book-open"></use></svg>
+                Рецепты
+            </a>
+            <a class="with-icon" href="/">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#shopping-basket"></use></svg>
+                Домашние запасы
+            </a>
+            <a href="/dictionaries.html">Справочники</a>
+        </nav>
+    </div>
+</header>
+
+<main class="layout recipe-page">
+    <div class="recipe-page-toolbar">
+        <a id="back-to-catalog" class="text-button with-icon" href="/recipes.html">
+            <span aria-hidden="true">←</span> К каталогу
+        </a>
+        <div id="recipe-actions" class="recipe-page-actions" hidden>
+            <a id="edit-recipe" class="text-button">Редактировать</a>
+            <button type="button" id="delete-recipe" class="text-button">Удалить</button>
+        </div>
+    </div>
+    <p id="recipe-status" role="status">Загружаем рецепт…</p>
+    <button id="retry-recipe" class="btn btn-outline button secondary" type="button" hidden>Повторить загрузку</button>
+    <article id="recipe-content" class="recipe-detail" aria-labelledby="recipe-title" hidden>
+        <div class="recipe-detail-main">
+            <header class="recipe-overview">
+                <div class="recipe-title-row">
+                    <h1 id="recipe-title"></h1>
+                    <ul id="recipe-categories" class="recipe-categories" aria-label="Категории" hidden></ul>
+                </div>
+                <p id="recipe-description" class="recipe-intro"></p>
+                <div id="recipe-detail-facts"></div>
+                <img id="recipe-photo" class="recipe-detail-photo" alt="" hidden>
+            </header>
+            <section class="recipe-preparation" aria-labelledby="preparation-title">
+                <h2 id="preparation-title">Приготовление</h2>
+                <ol id="recipe-steps" class="recipe-steps"></ol>
+            </section>
+        </div>
+        <div class="recipe-detail-side">
+            <section class="recipe-detail-panel recipe-ingredients" aria-labelledby="ingredients-title">
+                <h2 id="ingredients-title">Ингредиенты</h2>
+                <div id="recipe-scaling-panel"></div>
+                <ul id="recipe-ingredients" class="recipe-ingredient-list"></ul>
+            </section>
+            <section class="recipe-detail-panel recipe-equipment" aria-labelledby="equipment-title" hidden>
+                <h2 id="equipment-title">Посуда и техника</h2>
+                <ul id="recipe-equipment" class="recipe-equipment-list"></ul>
+            </section>
+            <section id="recipe-freezing" class="recipe-detail-panel recipe-freezing" aria-labelledby="freezing-title" hidden>
+                <h2 id="freezing-title" class="with-icon">
+                    <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#snowflake"></use></svg>
+                    Можно заморозить
+                </h2>
+                <p id="recipe-freezing-note"></p>
+            </section>
+        </div>
+    </article>
+    <noscript><p class="message">Включи JavaScript, чтобы открыть рецепт.</p></noscript>
+</main>
+
+<template id="recipe-scaling">
+    <section class="scale-panel" aria-labelledby="scale-title">
+        <h3 id="scale-title">Пересчёт рецепта</h3>
+        <form class="scale-form">
+            <fieldset class="scale-fields">
+                <fieldset class="scale-modes">
+                    <legend class="visually-hidden">Режим пересчёта</legend>
+                    <label>
+                        <input class="visually-hidden" type="radio" name="mode" value="servings" checked>
+                        <span>По порциям</span>
+                    </label>
+                    <label>
+                        <input class="visually-hidden" type="radio" name="mode" value="ingredient">
+                        <span>По ингредиенту</span>
+                    </label>
+                </fieldset>
+                <fieldset class="scale-fields" data-ingredient-fields disabled hidden>
+                    <label class="editor-field">Ингредиент
+                        <select class="select" name="ingredientId" required></select>
+                    </label>
+                    <div class="scale-quantity">
+                        <label class="editor-field">Новое количество
+                            <input class="input" type="number" name="amount"
+                                   min="0.000001" max="999999999.999999" step="0.000001" required>
+                        </label>
+                        <label class="editor-field">Единица
+                            <select class="select" name="unit" required></select>
+                        </label>
+                    </div>
+                </fieldset>
+                <div class="scale-controls">
+                    <fieldset class="scale-stepper" data-serving-fields>
+                        <legend class="visually-hidden">Число порций</legend>
+                        <button type="button" data-step="down" aria-label="Уменьшить число порций">−</button>
+                        <input type="number" name="servings" min="1" max="2147483647" step="1"
+                               aria-label="Новое число порций" required>
+                        <span aria-hidden="true">порц.</span>
+                        <button type="button" data-step="up" aria-label="Увеличить число порций">+</button>
+                    </fieldset>
+                    <button class="button primary scale-submit" type="submit"><span>Пересчитать</span></button>
+                    <button class="text-button scale-reset" type="button" data-scale-reset>Сбросить</button>
+                </div>
+            </fieldset>
+        </form>
+        <p class="scale-status visually-hidden" role="status"></p>
+    </section>
+</template>
+</body>
+</html>

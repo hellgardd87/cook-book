@@ -24,13 +24,13 @@
 h2, h3, p, ul { margin: 0; overflow-wrap: anywhere; }
 h2 { font-size: 1.3rem; font-weight: 700; }
 h3 { font-weight: 650; margin-bottom: .45rem; }
-.badge { margin-left: .25rem; background: var(--sage); color: var(--green); border: none; }
+.badge { margin-left: .25rem; background: var(--accent-tint); color: var(--accent-active); border: none; }
 ul { list-style: none; padding: 0; }
 .dish { padding-block: 1rem; border-top: 1px solid var(--line); }
 .dish:last-child { padding-bottom: 0; }
 .dish strong { display: block; overflow-wrap: anywhere; }
 .dish p, .muted, th { color: var(--muted); }
-.actions button { padding: .3rem 0; color: var(--green); background: none; border: none; }
+.actions button { padding: .3rem 0; color: var(--accent-active); background: none; border: none; }
 .actions button:last-child, #error { color: #ffb5a7; }
 .actions button:hover { text-decoration: underline; }
 #taste, #staples { padding-top: 1rem; border-top: 1px solid var(--line); }
@@ -45,9 +45,9 @@ table { table-layout: fixed; width: 100%; border-collapse: collapse; font-varian
     border-bottom: 1px solid var(--line);
 }
 .table th:first-child, .table td:first-child { text-align: left; width: 31%; }
-td:last-child { font-weight: 700; color: var(--green); }
-#status:not(:empty) { margin-bottom: 1rem; color: var(--green); }
-#editor .editor-panel { width: min(100%, 28rem); padding: 1.5rem; }
+td:last-child { font-weight: 700; color: var(--accent-active); }
+#status:not(:empty) { margin-bottom: 1rem; color: var(--accent-active); }
+#editor .editor-panel { display: grid; gap: .85rem; width: min(100%, 28rem); padding: 1.5rem; }
 #editor input, #editor select, #manual-copy { width: 100%; min-width: 0; }
 .plan-quantity { display: flex; gap: .7rem; }
 .plan-quantity label:first-child { flex: 1; min-width: 0; }

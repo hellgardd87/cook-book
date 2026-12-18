@@ -33,4 +33,9 @@ public class EquipmentService {
                 .map(EquipmentResponse::from)
                 .toList();
     }
+
+    @Transactional
+    public void delete(int id) {
+        equipmentRepository.deleteEntryById(id);
+    }
 }

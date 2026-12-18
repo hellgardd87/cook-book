@@ -41,4 +41,9 @@ public class ProductService {
         Product product = productRepository.save(new Product(name));
         return ProductResponse.from(product);
     }
+
+    @Transactional
+    public void delete(int id) {
+        productRepository.deleteEntryById(id);
+    }
 }

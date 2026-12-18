@@ -1,0 +1,17 @@
+.icon {
+    width: 1.15em;
+    height: 1.15em;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+.with-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: .45em;
+}

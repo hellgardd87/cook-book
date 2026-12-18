@@ -1,16 +1,30 @@
+import {request} from "./api.js";
+import {recipeFacts} from "./recipe-facts.js";
+
 const PAGE_SIZE = 9;
+const VISIBLE_FILTER_OPTIONS = 4;
+const FILTER_INPUT_DELAY = 220;
+const DEFAULT_SORT = "title,asc";
 const RECIPES_URL = "/api/v1/recipes";
-const units = {G: "г", KG: "кг", ML: "мл", L: "л", PCS: "шт."};
 const filterNames = ["q", "categoryIds", "equipmentIds", "maxTotalMinutes", "freezable"];
 const numberFormat = new Intl.NumberFormat("ru-RU");
+const recipePlural = new Intl.PluralRules("ru-RU");
+const recipeCountText = {one: ["Найден", "рецепт"], few: ["Найдено", "рецепта"], many: ["Найдено", "рецептов"]};
 
 const form = document.querySelector("#catalog-filters");
+const mobileFilters = document.querySelector("#mobile-filters");
 const search = document.querySelector("#search");
 const sort = document.querySelector("#catalog-sort");
 const maxTime = document.querySelector("#max-time");
 const freezable = document.querySelector("#freezable");
-const categories = document.querySelector("#category-options");
-const equipment = document.querySelector("#equipment-options");
+const optionGroups = [
+    {id: "category-options", name: "categoryIds", url: "/api/v1/categories", emptyMessage: "Категорий пока нет."},
+    {id: "equipment-options", name: "equipmentIds", url: "/api/v1/equipment", emptyMessage: "Справочник пока пуст."}
+].map(group => ({
+    ...group,
+    container: document.getElementById(group.id),
+    toggle: form.querySelector(`[aria-controls="${group.id}"]`)
+}));
 const catalogStatus = document.querySelector("#catalog-status");
 const catalogMessage = document.querySelector("#catalog-message");
 const messageTitle = document.querySelector("#message-title");
@@ -23,55 +37,53 @@ const pagination = document.querySelector("#catalog-pagination");
 const previous = document.querySelector("#previous-page");
 const next = document.querySelector("#next-page");
 const pagePosition = document.querySelector("#page-position");
-const preview = document.querySelector("#recipe-preview");
-const previewTitle = document.querySelector("#preview-title");
-const previewStatus = document.querySelector("#preview-status");
-const previewContent = document.querySelector("#preview-content");
-const editRecipe = document.querySelector("#edit-recipe");
-const deleteRecipe = document.querySelector("#delete-recipe");
 
 let currentQuery = new URLSearchParams(window.location.search);
 let catalogRequest;
-let previewRequest;
-
-async function request(url, options) {
-    const response = await fetch(url, options);
-    if (!response.ok) {
-        const detail = await response.json().catch(() => null);
-        throw new Error(detail?.detail ?? "Попробуй ещё раз через несколько секунд.");
-    }
-    return response;
-}
+let filterTimer;
 
 async function fetchJson(url, signal) {
     return (await request(url, {signal})).json();
 }
 
-function syncCheckboxes(container, name) {
+function renderVisibleOptions({container, toggle}) {
+    const expanded = toggle.getAttribute("aria-expanded") === "true";
+    const labels = Array.from(container.querySelectorAll("label"));
+    let hiddenCount = 0;
+    for (const [index, label] of labels.entries()) {
+        label.hidden = !expanded && index >= VISIBLE_FILTER_OPTIONS && !label.querySelector("input").checked;
+        if (label.hidden) hiddenCount++;
+    }
+    toggle.hidden = !expanded && hiddenCount === 0;
+    toggle.textContent = expanded ? "Свернуть список" : `Показать ещё ${numberFormat.format(hiddenCount)}`;
+}
+
+function syncCheckboxes(group) {
+    const {container, name} = group;
     const selected = new Set(currentQuery.getAll(name).flatMap(value => value.split(",")));
     for (const input of container.querySelectorAll("input")) {
         input.checked = selected.has(input.value);
     }
+    renderVisibleOptions(group);
 }
 
 function syncForm() {
     search.value = currentQuery.get("q") ?? "";
     maxTime.value = currentQuery.get("maxTotalMinutes") ?? "";
     freezable.value = currentQuery.get("freezable") ?? "";
-    sort.value = currentQuery.get("sort") ?? "title,asc";
-    if (!sort.value) sort.value = "title,asc";
-    syncCheckboxes(categories, "categoryIds");
-    syncCheckboxes(equipment, "equipmentIds");
+    sort.value = currentQuery.get("sort") ?? DEFAULT_SORT;
+    if (!sort.value) sort.value = DEFAULT_SORT;
+    for (const group of optionGroups) syncCheckboxes(group);
 }
 
-async function loadOptions({container, url, name, emptyMessage}) {
+async function loadOptions(group) {
+    const {container, url, name, emptyMessage} = group;
     try {
         const entries = await fetchJson(url);
         const options = entries.map(({id, name: labelText}) => {
             const label = element("label", "", "filter-option");
             const input = document.createElement("input");
             input.type = "checkbox";
-            input.className = "checkbox checkbox-sm";
             input.name = name;
             input.value = id;
             label.append(input, labelText);
@@ -81,13 +93,13 @@ async function loadOptions({container, url, name, emptyMessage}) {
         if (options.length === 0) {
             container.append(element("p", emptyMessage, "muted"));
         }
-        syncCheckboxes(container, name);
+        syncCheckboxes(group);
     } catch (error) {
         const retryOptions = element("button", "Повторить", "btn btn-link text-button");
         retryOptions.type = "button";
         retryOptions.addEventListener("click", () => {
             container.replaceChildren(element("p", "Загружаем…", "muted"));
-            loadOptions({container, url, name, emptyMessage});
+            loadOptions(group);
         });
         container.replaceChildren(element("p", "Фильтр не загрузился.", "muted"), retryOptions);
     }
@@ -101,6 +113,7 @@ function element(tag, text, className) {
 }
 
 function setQuery(query, replace = false) {
+    clearTimeout(filterTimer);
     currentQuery = query;
     const url = new URL(window.location.href);
     url.search = query.toString();
@@ -129,20 +142,24 @@ function recipeCard(recipe) {
     const card = template.content.firstElementChild.cloneNode(true);
     if (recipe.photoUrl) {
         const photo = card.querySelector(".recipe-photo");
+        const placeholder = card.querySelector(".recipe-photo-placeholder");
         photo.hidden = false;
+        photo.addEventListener("load", () => { placeholder.hidden = true; }, {once: true});
         photo.addEventListener("error", () => { photo.hidden = true; }, {once: true});
         photo.src = recipe.photoUrl;
     }
-    card.querySelector(".recipe-title").textContent = recipe.title;
     card.querySelector(".recipe-description").textContent = recipe.description;
     card.querySelector(".freezing-label").hidden = !recipe.freezable;
-    card.querySelector(".total-time").textContent = `${recipe.totalMinutes} мин`;
-    card.querySelector(".active-time").textContent = `${recipe.activeMinutes} мин`;
-    card.querySelector(".servings").textContent = recipe.servings;
+    const planLink = card.querySelector(".plan-link");
+    planLink.href = `/plan.html?recipeId=${recipe.id}`;
+    planLink.before(recipeFacts(recipe, true));
+
     const open = card.querySelector(".open-recipe");
-    card.querySelector(".plan-link").href = `/plan.html?recipeId=${recipe.id}`;
-    open.setAttribute("aria-label", `Открыть рецепт ${recipe.title}`);
-    open.addEventListener("click", () => openRecipe(recipe));
+    const recipeUrl = new URL("/recipe.html", window.location.origin);
+    recipeUrl.searchParams.set("id", recipe.id);
+    if (currentQuery.size) recipeUrl.searchParams.set("catalog", currentQuery.toString());
+    open.href = recipeUrl.href;
+    open.textContent = recipe.title;
     return card;
 }
 
@@ -152,9 +169,8 @@ async function loadCatalog() {
     const {signal} = catalogRequest;
     const query = new URLSearchParams(currentQuery);
     query.set("size", PAGE_SIZE);
-    recipes.replaceChildren();
     recipes.setAttribute("aria-busy", "true");
-    catalogStatus.textContent = "Загружаем рецепты…";
+    if (!recipes.firstElementChild) catalogStatus.textContent = "Загружаем рецепты…";
     catalogMessage.hidden = true;
     pagination.hidden = true;
 
@@ -166,8 +182,10 @@ async function loadCatalog() {
             return;
         }
 
-        catalogStatus.textContent = `Всего рецептов — ${numberFormat.format(page.totalElements)}`;
+        const [found, label] = recipeCountText[recipePlural.select(page.totalElements)] ?? recipeCountText.many;
+        catalogStatus.textContent = `${found} ${numberFormat.format(page.totalElements)} ${label}`;
         if (content.length === 0) {
+            recipes.replaceChildren();
             const filtered = filterNames.some(name => query.has(name));
             showMessage(filtered ? "Рецепты не найдены" : "Каталог пока пуст",
                 filtered ? "Попробуй изменить запрос или сбросить фильтры." : "Нажми «Добавить рецепт», чтобы создать первый.");
@@ -183,6 +201,7 @@ async function loadCatalog() {
         next.dataset.page = page.number + 1;
     } catch (error) {
         if (signal.aborted) return;
+        recipes.replaceChildren();
         catalogStatus.textContent = "Ошибка загрузки";
         showMessage("Не удалось загрузить каталог", error.message, true);
     } finally {
@@ -190,96 +209,42 @@ async function loadCatalog() {
     }
 }
 
-function renderPreview(recipe) {
-    const ingredients = element("ul", "");
-    for (const ingredient of recipe.ingredients) {
-        const amount = ingredient.toTaste ? "по вкусу" : `${ingredient.amount} ${units[ingredient.unit]}`;
-        ingredients.append(element("li", `${ingredient.productName} — ${amount}`));
+function applyFilters() {
+    clearTimeout(filterTimer);
+    if (!maxTime.validity.valid) return;
+    const query = new URLSearchParams();
+    for (const [name, value] of new FormData(form)) {
+        const cleaned = value.trim();
+        if (cleaned && (name !== "sort" || cleaned !== DEFAULT_SORT)) query.append(name, cleaned);
     }
-
-    const steps = element("ol", "");
-    for (const step of recipe.steps) steps.append(element("li", step));
-
-    previewContent.replaceChildren(
-        element("p", recipe.description),
-        element("p", `${recipe.totalMinutes} мин всего · ${recipe.activeMinutes} мин активно · ${recipe.servings} порц.`),
-        element("h3", "Ингредиенты"), ingredients,
-        element("h3", "Приготовление"), steps
-    );
-    if (recipe.photoUrl) {
-        const photo = document.createElement("img");
-        photo.className = "preview-photo";
-        photo.alt = `Фото блюда «${recipe.title}»`;
-        photo.addEventListener("error", () => photo.remove(), {once: true});
-        photo.src = recipe.photoUrl;
-        previewContent.prepend(photo);
-    }
-    if (recipe.categories.length) {
-        previewContent.append(element("h3", "Категории"),
-            element("p", recipe.categories.map(category => category.name).join(", ")));
-    }
-    if (recipe.equipment.length) {
-        previewContent.append(element("h3", "Посуда и техника"),
-            element("p", recipe.equipment.map(item => item.name).join(", ")));
-    }
-    if (recipe.freezable) {
-        previewContent.append(element("h3", "Можно заморозить"));
-        if (recipe.freezingNote?.trim()) previewContent.append(element("p", recipe.freezingNote));
-    }
+    if (query.toString() !== currentQuery.toString()) setQuery(query);
 }
 
-async function openRecipe(summary) {
-    previewRequest?.abort();
-    previewRequest = new AbortController();
-    const {signal} = previewRequest;
-    previewTitle.textContent = summary.title;
-    previewStatus.textContent = "Загружаем рецепт…";
-    previewContent.replaceChildren();
-    editRecipe.hidden = true;
-    deleteRecipe.hidden = true;
-    deleteRecipe.disabled = false;
-    preview.showModal();
-
-    try {
-        const recipe = await fetchJson(`${RECIPES_URL}/${summary.id}`, signal);
-        if (signal.aborted) return;
-        previewStatus.textContent = "";
-        renderPreview(recipe);
-        editRecipe.href = `/recipe-editor.html?id=${recipe.id}`;
-        editRecipe.hidden = false;
-        deleteRecipe.onclick = () => removeRecipe(recipe, signal);
-        deleteRecipe.hidden = false;
-    } catch (error) {
-        if (!signal.aborted) previewStatus.textContent = `Не удалось открыть рецепт. ${error.message}`;
-    }
-}
-
-async function removeRecipe(recipe, signal) {
-    if (!window.confirm(`Удалить рецепт «${recipe.title}»?`)) return;
-
-    deleteRecipe.disabled = true;
-    previewStatus.textContent = "Удаляем рецепт…";
-    try {
-        await request(`${RECIPES_URL}/${recipe.id}`, {method: "DELETE"});
-        if (!signal.aborted) preview.close();
-        await loadCatalog();
-        if (!preview.open) results.focus();
-    } catch (error) {
-        if (!signal.aborted) previewStatus.textContent = `Не удалось удалить рецепт. ${error.message}`;
-    } finally {
-        if (!signal.aborted) deleteRecipe.disabled = false;
-    }
+function scheduleFilters(event) {
+    clearTimeout(filterTimer);
+    if (!event.isComposing) filterTimer = setTimeout(applyFilters, FILTER_INPUT_DELAY);
 }
 
 form.addEventListener("submit", event => {
     event.preventDefault();
-    const query = new URLSearchParams();
-    for (const [name, value] of new FormData(form)) {
-        if (value.trim()) query.append(name, value.trim());
-    }
-    setQuery(query);
+    applyFilters();
 });
-sort.addEventListener("change", () => form.requestSubmit());
+form.addEventListener("change", event => {
+    if (event.target.matches('input[type="checkbox"], select')) applyFilters();
+});
+search.addEventListener("input", scheduleFilters);
+maxTime.addEventListener("input", scheduleFilters);
+sort.addEventListener("change", applyFilters);
+function showMobileFilters(expanded) {
+    mobileFilters.setAttribute("aria-expanded", String(expanded));
+    mobileFilters.textContent = expanded ? "Скрыть фильтры" : "Фильтры";
+}
+mobileFilters.addEventListener("click", () => showMobileFilters(mobileFilters.getAttribute("aria-expanded") !== "true"));
+form.addEventListener("invalid", event => {
+    showMobileFilters(true);
+    const group = event.target.closest("details");
+    if (group) group.open = true;
+}, true);
 document.querySelector("#reset-filters").addEventListener("click", () => {
     setQuery(new URLSearchParams());
     syncForm();
@@ -291,8 +256,8 @@ for (const button of [previous, next]) {
         setQuery(queryForPage(Number(button.dataset.page)));
     });
 }
-preview.addEventListener("close", () => previewRequest?.abort());
 window.addEventListener("popstate", () => {
+    clearTimeout(filterTimer);
     currentQuery = new URLSearchParams(window.location.search);
     syncForm();
     loadCatalog();
@@ -300,5 +265,16 @@ window.addEventListener("popstate", () => {
 
 syncForm();
 loadCatalog();
-loadOptions({container: categories, name: "categoryIds", url: "/api/v1/categories", emptyMessage: "Категорий пока нет."});
-loadOptions({container: equipment, name: "equipmentIds", url: "/api/v1/equipment", emptyMessage: "Справочник пока пуст."});
+for (const group of optionGroups) {
+    const {container, toggle} = group;
+    toggle.addEventListener("click", () => {
+        toggle.setAttribute("aria-expanded", String(toggle.getAttribute("aria-expanded") !== "true"));
+        renderVisibleOptions(group);
+        if (toggle.hidden) toggle.closest("details").querySelector("summary").focus();
+    });
+    container.addEventListener("change", event => {
+        renderVisibleOptions(group);
+        if (event.target.closest("label")?.hidden) toggle.focus();
+    });
+    loadOptions(group);
+}

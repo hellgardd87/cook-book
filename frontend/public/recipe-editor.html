@@ -6,99 +6,143 @@
     <title>Редактор рецепта · Кулинарная книга</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.css">
     <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="/css/recipes.css">
-    <script defer src="/js/recipe-editor.js"></script>
+    <link rel="stylesheet" href="/css/icons.css">
+    <link rel="stylesheet" href="/css/recipes.css?v=3">
+    <link rel="stylesheet" href="/css/recipe-editor.css?v=3">
+    <script type="module" src="/js/recipe-editor.js"></script>
 </head>
-<body>
+<body class="recipe-editor-body">
 <header class="site-header">
     <div class="layout header-inner">
-        <a class="brand" href="/recipes.html">Кулинарная книга</a>
+        <a class="brand with-icon" href="/recipes.html">
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#chef-hat"></use></svg>
+            Кулинарная книга
+        </a>
         <nav class="site-nav" aria-label="Разделы книги">
-            <a href="/recipes.html">Рецепты</a>
-            <a href="/">Домашние запасы</a>
+            <a class="with-icon" href="/recipes.html">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#book-open"></use></svg>
+                Рецепты
+            </a>
+            <a class="with-icon" href="/">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#shopping-basket"></use></svg>
+                Домашние запасы
+            </a>
+            <a href="/dictionaries.html">Справочники</a>
         </nav>
     </div>
 </header>
 
 <main class="layout editor-layout">
-    <h1 id="editor-title">Добавить рецепт</h1>
+    <a id="back-from-editor" class="text-button with-icon" href="/recipes.html">
+        <span aria-hidden="true">←</span><span id="back-editor-label">К каталогу</span>
+    </a>
+    <div class="editor-heading">
+        <h1 id="editor-title">Добавить рецепт</h1>
+        <div id="editor-actions" class="editor-actions" hidden>
+            <a id="exit-editor" class="button secondary" href="/recipes.html">Отмена</a>
+            <button type="submit" form="recipe-editor" id="save-recipe" class="button primary">Сохранить рецепт</button>
+        </div>
+    </div>
     <p id="editor-status" role="status">Загружаем редактор…</p>
-    <button id="retry-editor" class="btn btn-outline button secondary" type="button" hidden>Повторить</button>
+    <button id="retry-editor" class="button secondary" type="button" hidden>Повторить</button>
+    <p id="save-status" role="status"></p>
 
     <form id="recipe-editor" hidden>
         <fieldset id="editor-fields" class="editor-grid">
             <div class="editor-column">
-                <section class="card editor-panel" aria-labelledby="recipe-details">
-                    <h2 id="recipe-details">Рецепт</h2>
+                <section class="editor-panel" aria-labelledby="recipe-details">
+                    <h2 id="recipe-details">Основная информация</h2>
                     <label class="editor-field">Название
-                        <input class="input" name="title" required maxlength="255">
+                        <input name="title" placeholder="Название блюда" required maxlength="255">
                     </label>
                     <label class="editor-field">Краткое описание
-                        <textarea class="textarea" name="description" rows="3" required></textarea>
+                        <textarea name="description" rows="2" required></textarea>
                     </label>
                     <div class="editor-times">
                         <label class="editor-field">Порции
-                            <input class="input" name="servings" type="number" min="1" max="2147483647" step="1" value="2" required>
+                            <input name="servings" type="number" min="1" max="2147483647" step="1" value="2" required>
                         </label>
                         <label class="editor-field">Активное время, мин
-                            <input class="input" name="activeMinutes" type="number" min="0" max="2147483647" step="1" value="0" required>
+                            <input name="activeMinutes" type="number" min="0" max="2147483647" step="1" value="0" required>
                         </label>
                         <label class="editor-field">Общее время, мин
-                            <input class="input" name="totalMinutes" type="number" min="1" max="2147483647" step="1" required>
+                            <input name="totalMinutes" type="number" min="1" max="2147483647" step="1" required>
                         </label>
                     </div>
                     <label class="filter-option">
-                        <input class="checkbox checkbox-sm" type="checkbox" name="freezable"> Можно замораживать
+                        <input type="checkbox" name="freezable"> Можно замораживать
                     </label>
                     <label class="editor-field" id="freezing-note-field" hidden>Пояснение к заморозке
-                        <textarea class="textarea" name="freezingNote" rows="2"></textarea>
+                        <textarea name="freezingNote" rows="2"></textarea>
                     </label>
                 </section>
 
-                <section class="card editor-panel" aria-labelledby="ingredient-title">
+                <section class="editor-panel" aria-labelledby="ingredient-title">
                     <h2 id="ingredient-title">Ингредиенты</h2>
-                    <p id="products-empty" class="muted" hidden>Добавь продукты в разделе <a class="link" href="/">«Домашние запасы»</a>.</p>
+                    <p id="products-empty" class="muted" hidden>В справочнике пока нет продуктов.</p>
+                    <div class="ingredient-heading ingredient-grid" aria-hidden="true">
+                        <span>Продукт</span><span>Количество</span><span>Единица</span><span>По вкусу</span>
+                    </div>
                     <div id="ingredient-rows" class="editor-rows"></div>
-                    <button class="btn btn-outline button secondary editor-add" id="add-ingredient" type="button">Добавить ингредиент</button>
+                    <div class="editor-add-actions">
+                        <button class="text-button" id="add-ingredient" type="button">＋ Добавить ингредиент</button>
+                        <button class="text-button" id="add-product" type="button">＋ Новый продукт</button>
+                    </div>
                 </section>
 
-                <section class="card editor-panel" aria-labelledby="steps-title">
-                    <h2 id="steps-title">Приготовление</h2>
+                <section class="editor-panel" aria-labelledby="steps-title">
+                    <h2 id="steps-title">Шаги приготовления</h2>
                     <ol id="step-rows" class="editor-rows step-rows"></ol>
-                    <button class="btn btn-outline button secondary editor-add" id="add-step" type="button">Добавить шаг</button>
+                    <button class="text-button editor-add" id="add-step" type="button">＋ Добавить шаг</button>
                 </section>
             </div>
 
             <div class="editor-column">
-                <section class="card editor-panel" aria-labelledby="photo-title">
+                <section class="editor-panel" aria-labelledby="photo-title">
                     <h2 id="photo-title">Фото блюда</h2>
-                    <div class="recipe-media editor-photo">
-                        <span class="muted">Фото пока нет</span>
-                        <img id="photo-preview" class="recipe-photo" alt="Предпросмотр фото блюда" hidden>
+                    <div id="photo-drop-zone" class="editor-photo">
+                        <div id="photo-placeholder" class="photo-placeholder">
+                            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#image"></use></svg>
+                            <p>Перетащите фото сюда</p>
+                            <button class="button secondary" type="button" data-pick-photo aria-describedby="photo-hint">Выбрать файл</button>
+                        </div>
+                        <img id="photo-preview" alt="Предпросмотр фото блюда" hidden>
                     </div>
-                    <input class="file-input" id="photo-file" type="file" accept="image/jpeg,image/png" aria-labelledby="photo-title" aria-describedby="photo-hint">
-                    <p class="muted" id="photo-hint">JPEG или PNG до 5 МБ и 4096 × 4096 пикселей.</p>
+                    <div id="photo-actions" class="photo-actions" hidden>
+                        <button id="replace-photo" class="button secondary" type="button" data-pick-photo aria-describedby="photo-hint">Заменить фото</button>
+                        <button id="remove-photo" class="button secondary" type="button">Удалить фото</button>
+                    </div>
+                    <input id="photo-file" type="file" accept="image/jpeg,image/png" hidden>
+                    <p class="muted" id="photo-hint">JPEG или PNG, до 5 МБ, 4096 × 4096 пикселей.</p>
+                    <p id="photo-status" role="status"></p>
                 </section>
 
-                <section class="card editor-panel" aria-labelledby="recipe-categories-title">
+                <section class="editor-panel" aria-labelledby="recipe-categories-title">
                     <h2 id="recipe-categories-title">Категории</h2>
+                    <label class="editor-search">
+                        <span class="visually-hidden">Найти категорию</span>
+                        <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#search"></use></svg>
+                        <input id="category-search" type="search" placeholder="Найти категорию">
+                    </label>
                     <div id="editor-categories" class="filter-options"></div>
-                    <button class="btn btn-outline button secondary editor-add" id="add-category" type="button">Добавить категорию</button>
+                    <p id="category-no-matches" class="muted" hidden>Ничего не найдено.</p>
+                    <button class="text-button editor-add" id="add-category" type="button">＋ Новая категория</button>
                 </section>
 
-                <section class="card editor-panel" aria-labelledby="recipe-equipment-title">
+                <section class="editor-panel" aria-labelledby="recipe-equipment-title">
                     <h2 id="recipe-equipment-title">Посуда и техника</h2>
+                    <label class="editor-search">
+                        <span class="visually-hidden">Найти посуду или технику</span>
+                        <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#search"></use></svg>
+                        <input id="equipment-search" type="search" placeholder="Найти посуду или технику">
+                    </label>
                     <div id="editor-equipment" class="filter-options"></div>
-                    <button class="btn btn-outline button secondary editor-add" id="add-equipment" type="button">Добавить посуду или технику</button>
+                    <p id="equipment-no-matches" class="muted" hidden>Ничего не найдено.</p>
+                    <button class="text-button editor-add" id="add-equipment" type="button">＋ Добавить в справочник</button>
                 </section>
             </div>
         </fieldset>
 
-        <div class="editor-actions">
-            <button type="submit" id="save-recipe" class="btn btn-primary button primary">Сохранить рецепт</button>
-            <a class="btn btn-outline button secondary" href="/recipes.html">В каталог</a>
-            <p id="save-status" role="status"></p>
-        </div>
     </form>
 </main>
 
@@ -117,17 +161,20 @@
 </dialog>
 
 <template id="ingredient-template">
-    <div class="ingredient-row">
-        <label class="editor-field ingredient-product">Продукт
-            <select class="select" name="productId" required>
+    <div class="ingredient-row ingredient-grid">
+        <label class="editor-field ingredient-product">
+            <span class="ingredient-field-label">Продукт</span>
+            <select name="productId" required>
                 <option value="">Выбрать продукт</option>
             </select>
         </label>
-        <label class="editor-field">Количество
-            <input class="input" name="amount" type="number" min="0" step="any" required>
+        <label class="editor-field">
+            <span class="ingredient-field-label">Количество</span>
+            <input name="amount" type="number" min="0" step="any" required>
         </label>
-        <label class="editor-field">Единица
-            <select class="select" name="unit" required>
+        <label class="editor-field">
+            <span class="ingredient-field-label">Единица</span>
+            <select name="unit" required>
                 <option value="G">г</option>
                 <option value="KG">кг</option>
                 <option value="ML">мл</option>
@@ -135,17 +182,24 @@
                 <option value="PCS">шт.</option>
             </select>
         </label>
-        <label class="filter-option">
-            <input class="checkbox checkbox-sm" name="toTaste" type="checkbox"> По вкусу
+        <label class="ingredient-taste">
+            <input name="toTaste" type="checkbox">
+            <span class="ingredient-field-label">По вкусу</span>
         </label>
-        <button class="btn btn-link text-button remove-row" type="button" aria-label="Удалить ингредиент">Убрать</button>
+        <button class="remove-row" type="button" aria-label="Удалить ингредиент">
+            <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#x"></use></svg>
+        </button>
     </div>
 </template>
 
 <template id="step-template">
     <li class="step-row">
-        <textarea class="textarea" rows="2" required aria-label="Текст шага"></textarea>
-        <button class="btn btn-link text-button remove-row" type="button" aria-label="Удалить шаг">Убрать</button>
+        <div class="step-fields">
+            <textarea rows="1" required aria-label="Текст шага" placeholder="Опишите шаг"></textarea>
+            <button class="remove-row" type="button" aria-label="Удалить шаг">
+                <svg class="icon" aria-hidden="true"><use href="/icons/lucide.svg#x"></use></svg>
+            </button>
+        </div>
     </li>
 </template>
 </body>
